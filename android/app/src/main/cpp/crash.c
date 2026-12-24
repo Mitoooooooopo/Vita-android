@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 #include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -28,6 +29,14 @@ static void on_crash(int sig, siginfo_t *si, void *ctx) {
             (unsigned long)u->uc_mcontext.arm_cpsr);
     show_map("pc", pc);
     show_map("lr", lr);
+    if (sig == SIGSYS) {
+        dprintf(2, "[SIGSYS] syscall=%d\n", si->si_syscall);
+        dprintf(2, "[SIGSYS] arch=0x%x\n", si->si_arch);
+        dprintf(2, "[SIGSYS] call_addr=%p\n", si->si_call_addr);
+    
+        dprintf(2, "[SIGSYS] ARM r7=%08lx\n",
+                (unsigned long)u->uc_mcontext.arm_r7);
+    }
     _exit(128 + sig);
 }
 
