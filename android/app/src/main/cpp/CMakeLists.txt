@@ -12,7 +12,7 @@ file(CREATE_LINK ${REPO}/android/SDL/include ${CMAKE_BINARY_DIR}/inc/SDL2 SYMBOL
 
 # keep in step with SRCS in makefile.sdl2
 add_library(vitacore SHARED
-    android_main.c
+    android_main.c hash_shim.c
     ${S}/elf.c ${S}/nidtable.c ${S}/hle.c ${S}/wrappers.c
     ${S}/gxm/gxm_format.c ${S}/gxm/gxm.c ${S}/gxm/draw.c ${S}/gxm/textures.c
     ${S}/vpk/vpk_loader.c ${S}/vpk/fself.c ${S}/vpk/temp_file.c
