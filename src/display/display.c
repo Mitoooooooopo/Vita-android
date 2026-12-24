@@ -13,10 +13,6 @@ static SDL_Window   *g_window = NULL;
 static SDL_GLContext g_gl_ctx = NULL;
 
 static int display_init(int width, int height) {
-#ifdef __ANDROID__
-    pthread_create(guest, NULL, guest_main, arg);
-    sdl_main_loop(NULL);   // stays on the SDL_main thread
-#else
     if (g_inited) return 0;
 
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
@@ -53,7 +49,6 @@ static int display_init(int width, int height) {
     printf("[GL] Version:  %s\n", glGetString(GL_VERSION));
 
     g_inited = 1;
-#endif
     return 0;
 }
 
@@ -238,6 +233,9 @@ static void *sdl_main_loop(void *arg) {
 
 int display_start(void) {
     pthread_t tid;
+#ifdef __ANDROID__
+    return 0; // Android: SDL_main runs the loop
+#endif
     if (pthread_create(&tid, NULL, sdl_main_loop, NULL) != 0) return -1;
     pthread_detach(tid);
     return 0;
@@ -299,3 +297,7 @@ uint32_t sceDisplayWaitVblankStart(HleArgs *args) {
     usleep(16666);
     return 0;
 }
+
+#ifdef __ANDROID__
+void display_run_loop(void) { sdl_main_loop(NULL); }
+#endif
