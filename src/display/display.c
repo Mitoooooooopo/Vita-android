@@ -164,6 +164,25 @@ static void scene_init(void) { // call after display_init
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
+
+int display_prepare(void)
+{
+    if (display_init(960, 544) != 0) {
+        printf("[GL] display_init failed\n");
+        return -1;
+    }
+
+    printf("[GL] Initializing scene\n");
+    scene_init();
+
+    SDL_GL_SetSwapInterval(0);
+
+    printf("[GL] Initializing framebuffer blitter\n");
+    fb_blit_init();
+
+    printf("[GL] Renderer ready\n");
+    return 0;
+}
 void scene_bind(void) {
     glBindFramebuffer(GL_FRAMEBUFFER, g_fbo[0]);
     glViewport(0, 0, 960, 544);
@@ -183,16 +202,21 @@ void scene_present(void *unused) {
 static void *sdl_main_loop(void *arg) {
     (void)arg;
 
-    if (display_init(960, 544) != 0) {
-        printf("[GL] display_init failed, aborting render loop\n");
-        exit(1);
-    } 
+    //if (display_init(960, 544) != 0) {
+       // printf("[GL] display_init failed, aborting render loop\n");
+       // exit(1);
+   // } 
     
-    scene_init();
-    SDL_GL_SetSwapInterval(0);
+  //  scene_init();
+   // SDL_GL_SetSwapInterval(0);
     
-    fb_blit_init();
+  //  fb_blit_init();
 
+    if (!g_inited) {
+        printf("[GL] Renderer was not initialized\n");
+        return NULL;
+    }
+    
     while (!g_should_exit) {
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
@@ -232,13 +256,18 @@ static void *sdl_main_loop(void *arg) {
 }
 
 int display_start(void) {
-    pthread_t tid;
 #ifdef VITA_APP
-    return 0; // Android: SDL_main runs the loop
-#endif
-    if (pthread_create(&tid, NULL, sdl_main_loop, NULL) != 0) return -1;
+    return 0; // SDL_main owns the rendering loop
+#else
+    pthread_t tid;
+
+    if (pthread_create(&tid, NULL, sdl_main_loop, NULL) != 0)
+        return -1;
+
     pthread_detach(tid);
     return 0;
+#endif
+
 }
 
 typedef struct {
@@ -299,5 +328,8 @@ uint32_t sceDisplayWaitVblankStart(HleArgs *args) {
 }
 
 #ifdef VITA_APP
-void display_run_loop(void) { sdl_main_loop(NULL); }
+void display_run_loop(void)
+{
+    sdl_main_loop(NULL);
+}
 #endif
