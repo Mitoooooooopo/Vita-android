@@ -1,6 +1,8 @@
 #include "thread.h"
 #include <stdio.h>
 #include <unistd.h>
+#include <string.h>
+
 
 typedef uint32_t (*GuestThreadFunc)(uint32_t arg);
 
