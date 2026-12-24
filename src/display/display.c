@@ -233,7 +233,7 @@ static void *sdl_main_loop(void *arg) {
 
 int display_start(void) {
     pthread_t tid;
-#ifdef __ANDROID__
+#ifdef VITA_APP
     return 0; // Android: SDL_main runs the loop
 #endif
     if (pthread_create(&tid, NULL, sdl_main_loop, NULL) != 0) return -1;
@@ -298,6 +298,6 @@ uint32_t sceDisplayWaitVblankStart(HleArgs *args) {
     return 0;
 }
 
-#ifdef __ANDROID__
+#ifdef VITA_APP
 void display_run_loop(void) { sdl_main_loop(NULL); }
 #endif

@@ -23,7 +23,7 @@ add_library(vitacore SHARED
 
 target_include_directories(vitacore PRIVATE
     ${CMAKE_BINARY_DIR}/inc ${REPO}/android/SDL/include)
-target_compile_definitions(vitacore PRIVATE _GNU_SOURCE)
+target_compile_definitions(vitacore PRIVATE _GNU_SOURCE VITA_APP)
 set_target_properties(vitacore PROPERTIES LINKER_LANGUAGE CXX)
 
 # TODO: build third_party/vita3k-shader here and link it to vitacore
