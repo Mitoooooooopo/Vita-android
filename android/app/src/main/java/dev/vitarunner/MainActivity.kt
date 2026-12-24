@@ -45,15 +45,31 @@ class MainActivity : ComponentActivity() {
         output.text = "Installing..."
         thread {
             try {
-                val vpk = File(filesDir, "game.vpk")
+                val picked = File(filesDir, "picked.tmp")
                 contentResolver.openInputStream(uri)!!.use { src ->
-                    vpk.outputStream().use { src.copyTo(it) }
+                    picked.outputStream().use { src.copyTo(it) }
                 }
-                unpack(vpk, File(filesDir, "vita_fs/app0"))
+                val head = ByteArray(4)
+                picked.inputStream().use { it.read(head) }
+                val magic = String(head, Charsets.ISO_8859_1)
+                val app0 = File(filesDir, "vita_fs/app0")
+                app0.deleteRecursively()
+                app0.mkdirs()
+                val game = when {
+                    magic.startsWith("PK") -> {
+                        unpack(picked, app0)
+                        File(app0, "eboot.bin")
+                    }
+                    magic.startsWith("SCE") -> File(filesDir, "game.self")
+                        .also { picked.copyTo(it, overwrite = true) }
+                    magic.endsWith("ELF") -> File(filesDir, "game.velf")
+                        .also { picked.copyTo(it, overwrite = true) }
+                    else -> error("not a VPK, SELF or VELF")
+                }
                 runOnUiThread {
                     output.text = ""
                     startActivity(Intent(this, GameActivity::class.java)
-                        .putExtra("vpk", vpk.absolutePath))
+                        .putExtra("vpk", game.absolutePath))
                 }
             } catch (e: Exception) {
                 runOnUiThread { output.text = "Install failed: $e" }

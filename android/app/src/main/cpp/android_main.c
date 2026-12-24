@@ -14,7 +14,9 @@ static const char *g_args[3] = { "elf", NULL, NULL };
 static void *guest_thread(void *unused)
 {
     (void)unused;
-    exit(run_vita(2, g_args));
+    int rc = run_vita(2, g_args);
+    fflush(NULL);
+    _exit(rc);
 }
 
 /* argv: [0]=app, [1]=vpk, [2]=storage root, [3]=log file */

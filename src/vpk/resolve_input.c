@@ -23,7 +23,8 @@ char *resolve_to_velf_path(const char *input_path) {
         free(velf_buf);
         return tmp_path;
 
-    } else if (len > 5 && strcmp(input_path + len - 5, ".self") == 0) {
+    } else if ((len > 5 && strcmp(input_path + len - 5, ".self") == 0) ||
+               (len > 4 && strcmp(input_path + len - 4, ".bin") == 0)) {
         FILE *f = fopen(input_path, "rb");
         if (!f) return NULL;
         fseek(f, 0, SEEK_END);
