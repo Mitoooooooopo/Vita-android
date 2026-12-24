@@ -405,7 +405,7 @@ LoadedImage loader(Elf32_Ehdr e, int phnum,  FILE *elf) {
     		
 } 
 
-ifdef __ANDROID__
+#ifdef __ANDROID__
 int run_vita(int argv, const char *filename[])
 #else
 int main(int argv, const char *filename[])
