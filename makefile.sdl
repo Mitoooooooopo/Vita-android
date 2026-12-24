@@ -1,0 +1,101 @@
+PREFIX   := /data/data/com.termux/files/usr
+TARGET   := armv7a-linux-androideabi24
+CC       := clang
+
+.DEFAULT_GOAL := all
+
+SDLDIR    := /data/data/com.termux/files/home/sdl2_extracted/data/data/com.termux/files/usr
+SDLLIBDIR := /data/data/com.termux/files/home/vita/Vita-an/build/sdl_libs
+
+CFLAGS   := --target=$(TARGET) \
+            --sysroot=$(PREFIX) \
+            -isystem $(PREFIX)/include/arm-linux-androideabi \
+            -I$(SDLDIR)/include/SDL2 \
+            -nostartfiles
+
+LDFLAGS  := -L$(PREFIX)/arm-linux-androideabi/lib \
+            -L$(PREFIX)/opt/ndk-multilib/arm-linux-androideabi/lib \
+            -lc -lm  -lGLESv2 -lEGL
+
+
+LDFLAGS  += -Wl,-rpath,'$$ORIGIN' \
+            $(SDLLIBDIR)/libandroid-support.so \
+            $(SDLLIBDIR)/libiconv.so \
+            $(SDLLIBDIR)/libcharset.so \
+            $(SDLLIBDIR)/libXau.so \
+            $(SDLLIBDIR)/libXdmcp.so \
+            $(SDLLIBDIR)/libxcb.so \
+            $(SDLLIBDIR)/libxcb-render.so \
+            $(SDLLIBDIR)/libxcb-shm.so \
+            $(SDLLIBDIR)/libxcb-sync.so \
+            $(SDLLIBDIR)/libxcb-randr.so \
+            $(SDLLIBDIR)/libxcb-xfixes.so \
+            $(SDLLIBDIR)/libxcb-glx.so \
+            $(SDLLIBDIR)/libxcb-present.so \
+            $(SDLLIBDIR)/libxcb-dri2.so \
+            $(SDLLIBDIR)/libxcb-dri3.so \
+            $(SDLLIBDIR)/libxcb-xinerama.so \
+            $(SDLLIBDIR)/libxcb-xinput.so \
+            $(SDLLIBDIR)/libxcb-xkb.so \
+            $(SDLLIBDIR)/libxcb-xtest.so \
+            $(SDLLIBDIR)/libxcb-xv.so \
+            $(SDLLIBDIR)/libxcb-xvmc.so \
+            $(SDLLIBDIR)/libxcb-composite.so \
+            $(SDLLIBDIR)/libxcb-damage.so \
+            $(SDLLIBDIR)/libxcb-dbe.so \
+            $(SDLLIBDIR)/libxcb-dpms.so \
+            $(SDLLIBDIR)/libxcb-record.so \
+            $(SDLLIBDIR)/libxcb-res.so \
+            $(SDLLIBDIR)/libxcb-screensaver.so \
+            $(SDLLIBDIR)/libxcb-shape.so \
+            $(SDLLIBDIR)/libxcb-xf86dri.so \
+            $(SDLLIBDIR)/libXrender.so \
+            $(SDLLIBDIR)/libX11.so \
+            $(SDLLIBDIR)/libX11-xcb.so \
+            $(SDLLIBDIR)/libXext.so \
+            $(SDLLIBDIR)/libXfixes.so \
+            $(SDLLIBDIR)/libXcursor.so \
+            $(SDLLIBDIR)/libXi.so \
+            $(SDLLIBDIR)/libXrandr.so \
+            $(SDLLIBDIR)/libXss.so \
+            $(SDLLIBDIR)/libwayland-client.so \
+            $(SDLLIBDIR)/libwayland-cursor.so \
+            $(SDLLIBDIR)/libwayland-egl.so \
+            $(SDLLIBDIR)/libwayland-server.so \
+            $(SDLLIBDIR)/libxkbcommon.so \
+            $(SDLLIBDIR)/libxkbcommon-x11.so \
+            $(SDLLIBDIR)/libxkbregistry.so \
+            $(SDLLIBDIR)/libdecor-0.so \
+            $(SDLLIBDIR)/libSDL2-2.0.so
+
+
+SHADER_DIR := third_party/vita3k-shader
+SHADER_LIB := $(SHADER_DIR)/build/libvita3k_shader.a
+
+$(SHADER_LIB):
+	$(MAKE) -C $(SHADER_DIR)
+
+LDFLAGS += -L$(PREFIX)/lib $(SHADER_LIB) -lc++_shared
+
+CRTBEGIN := $(PREFIX)/arm-linux-androideabi/lib/crtbegin_dynamic.o
+CRTEND   := $(PREFIX)/arm-linux-androideabi/lib/crtend_android.o
+
+SRCS := src/elf.c src/nidtable.c src/hle.c src/wrappers.c \
+        src/gxm/gxm_format.c src/vpk/vpk_loader.c src/vpk/fself.c \
+        src/vpk/temp_file.c src/vpk/resolve_input.c \
+        src/threading/mutex.c src/threading/thread.c \
+        src/memory/memblock.c src/gxm/gxm.c src/io/io.c \
+        src/display/display.c
+
+HDRS := src/vitaelf.h src/func_resolver.h src/display/display.h
+OUT  := build/sdl_libs/elf
+
+all: $(OUT)
+
+$(OUT): $(SRCS) $(HDRS) $(SHADER_LIB)
+	$(CC) $(CFLAGS) $(CRTBEGIN) $(SRCS) $(LDFLAGS) $(CRTEND) -o $(OUT)
+
+clean:
+	rm -f $(OUT)
+
+.PHONY: all clean

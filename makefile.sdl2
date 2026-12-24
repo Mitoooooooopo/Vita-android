@@ -1,0 +1,38 @@
+PREFIX := /data/data/com.termux/files/usr
+CC     := clang
+
+.DEFAULT_GOAL := all
+
+CFLAGS  := $(shell pkg-config --cflags sdl2 glesv2 egl)
+LDFLAGS := $(shell pkg-config --libs sdl2 glesv2 egl) -lm -lz
+
+SHADER_DIR := third_party/vita3k-shader
+SHADER_LIB := $(SHADER_DIR)/build/libvita3k_shader.a
+
+$(SHADER_LIB):
+	$(MAKE) -C $(SHADER_DIR)
+
+LDFLAGS += $(SHADER_LIB) -lc++_shared
+
+SRCS := src/elf.c src/nidtable.c src/hle.c src/wrappers.c \
+        src/gxm/gxm_format.c src/vpk/vpk_loader.c src/vpk/fself.c \
+        src/vpk/temp_file.c src/vpk/resolve_input.c \
+        src/threading/mutex.c src/threading/thread.c \
+        src/memory/memblock.c src/gxm/gxm.c src/io/io.c \
+        src/display/display.c src/display/gl_thread.c \
+        src/gxm/draw.c src/gxm/textures.c \
+        
+
+HDRS := src/vitaelf.h src/func_resolver.h src/display/display.h
+OUT  := build/sdl_libs/elf
+
+all: $(OUT)
+
+$(OUT): $(SRCS) $(HDRS) $(SHADER_LIB)
+	mkdir -p build/sdl_libs
+	$(CC) $(CFLAGS) $(SRCS) $(LDFLAGS) -o $(OUT)
+
+clean:
+	rm -f $(OUT)
+
+.PHONY: all clean

@@ -1,0 +1,16 @@
+/*.txt
+/preserve/
+/build/
+/temp/
+/vita_fs/
+*.elf
+*.velf
+*.vpk
+*.o
+*.tmp
+third_party/vita3k-shader/build/
+third_party/vita3k-shader/*-src/
+/android/SDL/
+/android/.gradle/
+/android/app/build/
+/android/app/.cxx/
