@@ -1,3 +1,4 @@
+#include <dlfcn.h>
 #define _GNU_SOURCE
 #include <signal.h>
 #include <stdint.h>
@@ -7,6 +8,11 @@
 #include <unistd.h>
 
 static void show_map(const char *label, uintptr_t a) {
+    Dl_info di;
+    if (dladdr((void *)a, &di) && di.dli_fname)
+        dprintf(2, "[CRASH] %s = %s +0x%lx (%s)\n", label, di.dli_fname,
+                (unsigned long)(a - (uintptr_t)di.dli_fbase),
+                di.dli_sname ? di.dli_sname : "?");
     char line[512];
     unsigned long lo, hi;
     FILE *f = fopen("/proc/self/maps", "r");
