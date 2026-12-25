@@ -13,7 +13,7 @@ android {
         versionCode 1
         versionName '0.1'
         ndk { abiFilters 'armeabi-v7a' }
-        externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_shared' } }
+        externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_shared', '-DANDROID_ARM_MODE=arm' } }
     }
     signingConfigs {
         // commit android/debug.keystore so new APKs install over old ones
