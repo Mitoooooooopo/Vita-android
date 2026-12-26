@@ -1,0 +1,4 @@
+[submodule "third_party/vita-headers"]
+    path = third_party/vita-headers
+    url = https://github.com/vitasdk/vita-headers.git
+    
