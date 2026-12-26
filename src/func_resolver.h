@@ -69,7 +69,10 @@ uint32_t sceKernelExitProcess(HleArgs *args);  // declare the handler
 uint32_t sceDisplaySetFrameBuf(HleArgs *args);
 uint32_t sceDisplayWaitVblankStart(HleArgs *args);
 
-// gxm
+// controls
+
+uint32_t sceCtrlPeekBufferPositive(HleArgs *args);
+uint32_t sceTouchPeek(HleArgs *args);
 
 // Unit: SceGxm
 

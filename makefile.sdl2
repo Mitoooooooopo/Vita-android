@@ -21,6 +21,7 @@ SRCS := src/elf.c src/nidtable.c src/hle.c src/wrappers.c \
         src/memory/memblock.c src/gxm/gxm.c src/io/io.c \
         src/display/display.c src/display/gl_thread.c \
         src/gxm/draw.c src/gxm/textures.c \
+        src/input/input.c \
         
 
 HDRS := src/vitaelf.h src/func_resolver.h src/display/display.h

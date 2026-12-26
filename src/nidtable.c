@@ -122,12 +122,12 @@ NidBase niddata[] = {
     {0xED8B6C69, "sceGxmProgramCheck", sceGxmProgramCheck},
     //sceCtrl
     {0xA497B150, "sceCtrlSetSamplingMode", hle_unimplemented},
-    {0xA9C3CED6, "sceCtrlPeekBufferPositive", hle_unimplemented},
+    {0xA9C3CED6, "sceCtrlPeekBufferPositive", sceCtrlPeekBufferPositive},
 
     {0xB110C123, "sceKernelGetProcessTimeWide", hle_unimplemented},
     {0x5795E898, "sceDisplayWaitVblankStart", sceDisplayWaitVblankStart},
     {0x1B9C5D14, "sceTouchSetSamplingState", hle_unimplemented},
-    {0xFF082DF0, "sceTouchPeek", hle_unimplemented},
+    {0xFF082DF0, "sceTouchPeek", sceTouchPeek},
     
     
     
