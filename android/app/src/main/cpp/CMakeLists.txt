@@ -19,7 +19,7 @@ add_library(vitacore SHARED
     ${S}/vpk/resolve_input.c
     ${S}/threading/mutex.c ${S}/threading/thread.c
     ${S}/memory/memblock.c ${S}/io/io.c
-    ${S}/input.c
+    ${S}/input/input.c
     ${S}/display/display.c ${S}/display/gl_thread.c)
 
 target_include_directories(vitacore PRIVATE
