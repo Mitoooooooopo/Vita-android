@@ -25,7 +25,8 @@ class VirtualPad(context: Context) : View(context) {
             Btn(0x500, "L", r * 1.5f, r * 1.5f),
             Btn(0xA00, "R", w - r * 1.5f, r * 1.5f),
             Btn(0x8, "START", w / 2f, h - r * 1.3f))
-
+       }
+       
     override fun onDraw(c: Canvas) {
         for (b in btns) {
             paint.color = 0x55FFFFFF
