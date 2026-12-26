@@ -3,7 +3,7 @@
 
 #include "../func_resolver.h"
 
-#define MAX_MEMBLOCKS 32
+#define MAX_MEMBLOCKS 1024
 
 typedef struct {
     uint32_t vita_handle;   // fake SceUID we hand back to the guest

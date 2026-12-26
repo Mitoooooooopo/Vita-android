@@ -2,6 +2,8 @@
 #define FUNC_RESOLVER_H
 
 #include <stdint.h>
+#define WRAPPER_COUNT 256
+
 
 typedef struct {
     uint32_t r0, r1, r2, r3;
@@ -31,16 +33,21 @@ uint32_t sceIoOpen(HleArgs *args);
 uint32_t sceIoGetstatByFd(HleArgs *args);
 uint32_t sceIoWrite(HleArgs *args);
 uint32_t sceIoClose(HleArgs *args);
+uint32_t sceIoLseek(HleArgs *args);
+uint32_t sceIoLseek32(HleArgs *args);
+uint32_t sceIoRead(HleArgs *args);
 
 uint32_t sceRtcGetTime_t(HleArgs *args);
 uint32_t sceRtcGetTickResolution(HleArgs *args);
 uint32_t sceRtcGetCurrentTick(HleArgs *args);
 uint32_t sceKernelLibcGettimeofday(HleArgs *args);
-
+uint32_t sceKernelGetProcessTimeWide(HleArgs *args);
 
 uint32_t sceClibMemset(HleArgs *args);
 uint32_t sceClibMemmove(HleArgs *args);
 uint32_t sceClibMemcpy(HleArgs *args);
+uint32_t sceClibMemcmp(HleArgs *args);
+
 
 uint32_t sceKernelCreateLwMutex(HleArgs *args);
 uint32_t sceKernelLockLwMutex(HleArgs *args);
@@ -63,7 +70,12 @@ uint32_t sceKernelFreeMemBlock(HleArgs *args);
 
 uint32_t sceKernelGetThreadId(HleArgs *args);
 uint32_t sceKernelGetTLSAddr(HleArgs *args);
-uint32_t sceKernelExitProcess(HleArgs *args);  // declare the handler
+uint32_t sceKernelExitProcess(HleArgs *args);  
+
+// sema
+uint32_t sceKernelCreateSema(HleArgs *args);
+uint32_t sceKernelWaitSema(HleArgs *args);
+uint32_t sceKernelSignalSema(HleArgs *args);
 
 // graphics and display
 uint32_t sceDisplaySetFrameBuf(HleArgs *args);
@@ -74,6 +86,7 @@ uint32_t sceDisplayWaitVblankStart(HleArgs *args);
 uint32_t sceCtrlPeekBufferPositive(HleArgs *args);
 uint32_t sceTouchPeek(HleArgs *args);
 uint32_t sceCtrlReadBufferPositive(HleArgs *args);
+uint32_t sceCtrlPeekBufferPositiveExt2(HleArgs *args);
 
 // Unit: SceGxm
 
@@ -110,6 +123,12 @@ uint32_t sceGxmTextureGetData(HleArgs *args);
 uint32_t sceGxmMapUsseMemory(HleArgs *args);
 uint32_t sceGxmShaderPatcherCreate(HleArgs *args);
 uint32_t sceGxmProgramCheck(HleArgs *args);
+uint32_t sceGxmTextureGetWidth(HleArgs *args);
+uint32_t sceGxmTextureGetHeight(HleArgs *args);
+uint32_t sceGxmTextureGetFormat(HleArgs *args);
+uint32_t sceGxmTextureSetMinFilter(HleArgs *args);
+uint32_t sceGxmTextureSetMagFilter(HleArgs *args);
+
 
 extern NidBase niddata[];
 extern const int niddata_count;
@@ -118,9 +137,17 @@ extern int g_resolved_count;
 
 //typedef uint32_t (*WrapperFn)(uint32_t, uint32_t, uint32_t, uint32_t);
 
-typedef uint32_t (*WrapperFn)(uint32_t r0, uint32_t r1, uint32_t r2, uint32_t r3,
+
+extern __thread uint32_t g_ret_hi;
+
+static inline uint32_t hle_ret64(uint64_t v) {
+    g_ret_hi = (uint32_t)(v >> 32);
+    return (uint32_t)v;
+}
+
+typedef uint64_t (*WrapperFn)(uint32_t r0, uint32_t r1, uint32_t r2, uint32_t r3,
                                uint32_t sp0, uint32_t sp1, uint32_t sp2);
                                
-extern WrapperFn wrappers[128];
+extern WrapperFn wrappers[WRAPPER_COUNT];
 
 #endif

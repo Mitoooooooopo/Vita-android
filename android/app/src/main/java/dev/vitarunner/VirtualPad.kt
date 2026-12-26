@@ -17,14 +17,18 @@ class VirtualPad(context: Context) : View(context) {
         r = h * 0.075f
         val dx = r * 2.5f
         val dy = h - r * 3.2f
+        val ax = w - r * 3.0f    // centre of the shape diamond
         btns = listOf(
             Btn(0x10, "▲", dx, dy - r * 1.6f), Btn(0x40, "▼", dx, dy + r * 1.6f),
             Btn(0x80, "◀", dx - r * 1.6f, dy), Btn(0x20, "▶", dx + r * 1.6f, dy),
-            Btn(0x4000, "✕", w - r * 3.0f, dy + r * 1.6f),
-            Btn(0x2000, "○", w - r * 1.4f, dy),
+            Btn(0x1000, "△", ax, dy - r * 1.6f),
+            Btn(0x4000, "✕", ax, dy + r * 1.6f),
+            Btn(0x8000, "□", ax - r * 1.6f, dy),
+            Btn(0x2000, "○", ax + r * 1.6f, dy),
             Btn(0x500, "L", r * 1.5f, r * 1.5f),
             Btn(0xA00, "R", w - r * 1.5f, r * 1.5f),
-            Btn(0x8, "START", w / 2f, h - r * 1.3f))
+            Btn(0x1, "SELECT", w / 2f - r * 1.3f, h - r * 1.3f),
+            Btn(0x8, "START", w / 2f + r * 1.3f, h - r * 1.3f))
        }
        
     override fun onDraw(c: Canvas) {

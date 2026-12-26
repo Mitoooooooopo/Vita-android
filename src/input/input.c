@@ -45,7 +45,11 @@ uint32_t sceTouchPeek(HleArgs *args) {
     return args->r2;
 }
 
-uint32_t sceCtrlReadBufferPositive(HleArgs *args) {   // <unistd.h>
-    usleep(16000);   // Read waits for a new frame
+uint32_t sceCtrlReadBufferPositive(HleArgs *args) {   
+    usleep(16000);   
     return sceCtrlPeekBufferPositive(args);
+}
+
+uint32_t sceCtrlPeekBufferPositiveExt2(HleArgs *args) {
+	return sceCtrlPeekBufferPositive(args);
 }

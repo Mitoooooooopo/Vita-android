@@ -704,10 +704,10 @@ int main(int argv, const char *filename[])
    //mprotect(l.base, l.span, PROT_READ | PROT_WRITE | PROT_EXEC);
    
    
-   ResolvedStub *out = malloc(sizeof(ResolvedStub) * 128);
-   int count = fresolver(&sceinfo, &l, out, 128); 
+   ResolvedStub *out = malloc(sizeof(ResolvedStub) * WRAPPER_COUNT);
+   int count = fresolver(&sceinfo, &l, out, WRAPPER_COUNT); 
 
-   DBG_PRINT("%d\n", count); 
+   printf("%d\n", count); 
    
    g_resolved = out;
    g_resolved_count = count;

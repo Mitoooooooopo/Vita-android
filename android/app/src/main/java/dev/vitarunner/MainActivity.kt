@@ -13,10 +13,13 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.util.zip.ZipInputStream
 import kotlin.concurrent.thread
+import android.provider.OpenableColumns
+
 
 class MainActivity : ComponentActivity() {
     private lateinit var output: TextView
 
+    private val base: File get() = getExternalFilesDir(null) ?: filesDir
     private val pick = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) install(uri)
     }
@@ -30,7 +33,7 @@ class MainActivity : ComponentActivity() {
         }
         val log = Button(this).apply {
             text = "View log"
-            setOnClickListener { output.text = tail(File(filesDir, "run_log.txt")) }
+            setOnClickListener { output.text = tail(File(base, "run_log.txt")) }
         }
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -52,7 +55,11 @@ class MainActivity : ComponentActivity() {
                 val head = ByteArray(4)
                 picked.inputStream().use { it.read(head) }
                 val magic = String(head, Charsets.ISO_8859_1)
-                val app0 = File(filesDir, "vita_fs/app0")
+                val name = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME),
+                        null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+                    ?: "game.vpk"
+                val root = File(base, "games/" + name.replace(Regex("[^A-Za-z0-9_-]"), "_"))
+                val app0 = File(root, "vita_fs/app0")
                 app0.deleteRecursively()
                 app0.mkdirs()
                 val game = when {
@@ -60,18 +67,21 @@ class MainActivity : ComponentActivity() {
                         unpack(picked, app0)
                         File(app0, "eboot.bin")
                     }
-                    magic.startsWith("SCE") -> File(filesDir, "game.self")
+                    magic.startsWith("SCE") -> File(root, "game.self")
                         .also { picked.copyTo(it, overwrite = true) }
-                    magic.endsWith("ELF") -> File(filesDir, "game.velf")
+                    magic.endsWith("ELF") -> File(root, "game.velf")
                         .also { picked.copyTo(it, overwrite = true) }
                     else -> error("not a VPK, SELF or VELF")
                 }
+                picked.delete()
                 runOnUiThread {
                     output.text = ""
                     startActivity(Intent(this, GameActivity::class.java)
-                        .putExtra("vpk", game.absolutePath))
+                        .putExtra("vpk", game.absolutePath)
+                        .putExtra("root", root.absolutePath))
                 }
             } catch (e: Exception) {
+                File(filesDir, "picked.tmp").delete()
                 runOnUiThread { output.text = "Install failed: $e" }
             }
         }

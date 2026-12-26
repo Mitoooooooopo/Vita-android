@@ -187,8 +187,11 @@ static void do_draw(void *p) {
              printf("[HLE] unhandled texture format 0x%08X\n", t->format);
         }    
         // the default min filter needs mipmaps, so without this it samples black
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+                        (t->flags & 1) ? GL_LINEAR : GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER,
+                        (t->flags & 2) ? GL_LINEAR : GL_NEAREST);
+            
     }
 
     static const GLenum cmp[8] = { GL_NEVER, GL_LESS, GL_EQUAL, GL_LEQUAL,

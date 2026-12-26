@@ -20,7 +20,6 @@ uint32_t sceGxmTextureInitLinear(HleArgs *args) {
     return 0;
 }
 
-// add to SceGxmContext: uint32_t fragment_textures[16];
 uint32_t sceGxmSetFragmentTexture(HleArgs *args) {
     SceGxmContext *ctx = (SceGxmContext *)(uintptr_t)args->r0;
     if (!ctx || args->r1 >= 16) return 0x805B0004;
@@ -39,4 +38,19 @@ uint32_t sceGxmSetFragmentTexture(HleArgs *args) {
 uint32_t sceGxmTextureGetData(HleArgs *args) {
     const HleTexture *t = (const HleTexture *)(uintptr_t)args->r0;
     return t ? t->data : 0;
+}
+
+#define TEX(args) ((const HleTexture *)(uintptr_t)(args)->r0)
+uint32_t sceGxmTextureGetWidth(HleArgs *args)  { return TEX(args)->width; }   
+uint32_t sceGxmTextureGetHeight(HleArgs *args) { return TEX(args)->height; }  
+uint32_t sceGxmTextureGetFormat(HleArgs *args) { return TEX(args)->format; }  
+
+
+#define TEXW(args) ((HleTexture *)(uintptr_t)(args)->r0)
+
+uint32_t sceGxmTextureSetMinFilter(HleArgs *args) {
+    TEXW(args)->flags = (TEXW(args)->flags & ~1u) | (args->r1 ? 1 : 0); return 0;
+}
+uint32_t sceGxmTextureSetMagFilter(HleArgs *args) {
+    TEXW(args)->flags = (TEXW(args)->flags & ~2u) | (args->r1 ? 2 : 0); return 0;
 }

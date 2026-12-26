@@ -60,6 +60,10 @@ uint32_t sceClibMemmove(HleArgs *args) {
     return args->r0;
 }
 
+uint32_t sceClibMemcmp(HleArgs *args) {
+    return memcmp((const void *)(uintptr_t)args->r0,
+                  (const void *)(uintptr_t)args->r1, args->r2);
+}
 
 uint32_t sceKernelExitProcess(HleArgs *args) {
     printf("[HLE] sceKernelExitProcess(code=%u)\n", args->r0);
@@ -82,7 +86,7 @@ static uint64_t now_us(void) {
     return (uint64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
 }
 
-uint32_t sceKernelLibcGettimeofday(HleArgs *args) {   // 0x4B879059
+uint32_t sceKernelLibcGettimeofday(HleArgs *args) {   
     struct timeval tv;
     gettimeofday(&tv, NULL);
     uint32_t *out = (uint32_t *)(uintptr_t)args->r0;
@@ -90,13 +94,13 @@ uint32_t sceKernelLibcGettimeofday(HleArgs *args) {   // 0x4B879059
     return 0;
 }
 
-uint32_t sceRtcGetCurrentTick(HleArgs *args) {        // 0x23F79274
+uint32_t sceRtcGetCurrentTick(HleArgs *args) {        
     uint64_t *out = (uint64_t *)(uintptr_t)args->r0;
     if (out) *out = now_us();
     return 0;
 }
 
-uint32_t sceRtcGetTickResolution(HleArgs *args) {     // 0x811313B3
+uint32_t sceRtcGetTickResolution(HleArgs *args) {     
     return 1000000;
 }
 
@@ -106,3 +110,9 @@ uint32_t hle_unimplemented(HleArgs *args) {
     return 0;
 }
 
+
+uint32_t sceKernelGetProcessTimeWide(HleArgs *args) {   
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return hle_ret64((uint64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000);
+}

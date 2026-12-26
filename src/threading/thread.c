@@ -1,11 +1,14 @@
 #include "thread.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <unistd.h>
 #include <string.h>
 
 static uint32_t main_tls[0x100];
 static __thread ThreadEntry *self;
 //typedef uint32_t (*GuestThreadFunc)(uint32_t arg);
+static ThreadEntry g_threads[MAX_THREADS];
+static int g_next_thread_uid = 2;
 
 typedef uint32_t (*GuestThreadFunc)(uint32_t size, uint32_t argp);
 
@@ -70,27 +73,23 @@ uint32_t sceKernelCreateThread(HleArgs *args) {
 }
 
 uint32_t sceKernelStartThread(HleArgs *args) {
-    uint32_t uid = args->r0;
-    uint32_t arg_addr = args->r2; // r1 = argSize, often unused by simple threads
+    ThreadEntry *t = find_thread(args->r0);
+    if (!t) return (uint32_t)-1;
 
-    ThreadEntry *t = find_thread(uid);
-    if (!t) {
-        printf("[HLE] StartThread: unknown uid=%u\n", uid);
-        return (uint32_t)-1;
-    }
     t->arg_size = args->r1;
-    t->arg_addr = args->r2;
-    t->arg_addr = arg_addr;
-
-    int ret = pthread_create(&t->host_thread, NULL, thread_trampoline, t);
-    if (ret != 0) {
-        printf("[HLE] StartThread: pthread_create failed (%d)\n", ret);
-        return (uint32_t)-1;
+    t->arg_addr = 0;
+    if (args->r1 && args->r2) {
+        void *copy = malloc(args->r1);   // copy NOW, before returning
+        if (!copy) return (uint32_t)-1;
+        memcpy(copy, (const void *)(uintptr_t)args->r2, args->r1);
+        t->arg_addr = (uint32_t)(uintptr_t)copy;
     }
 
-    printf("[HLE] StartThread: uid=%u launched\n", uid);
+    if (pthread_create(&t->host_thread, NULL, thread_trampoline, t) != 0)
+        return (uint32_t)-1;
     return 0;
 }
+
 
 uint32_t sceKernelDelayThread(HleArgs *args) {
     uint32_t microseconds = args->r0;

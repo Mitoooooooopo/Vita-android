@@ -23,7 +23,7 @@ typedef struct {
     int exit_status;
 } ThreadEntry;
 
-static ThreadEntry g_threads[MAX_THREADS];
-static int g_next_thread_uid = 1; 
+//static ThreadEntry g_threads[MAX_THREADS];
+//static int g_next_thread_uid = 1; 
 
 #endif

@@ -5,9 +5,10 @@ NidBase niddata[] = {
     {0x16512F59, "sceIoSyncByFd", hle_unimplemented},
     {0x34EFD876, "sceIoWrite", sceIoWrite},
     {0x422A221A, "sceIoDclose", hle_unimplemented},
-    {0x49252B9B, "sceIoLseek32", hle_unimplemented},
+    {0x49252B9B, "sceIoLseek32", sceIoLseek32},
     {0xC70B8886, "sceIoClose", sceIoClose},
-    {0xFDB32293, "sceIoRead", hle_unimplemented},
+    {0xFDB32293, "sceIoRead", sceIoRead},
+    {0x99BA173E, "sceIoLseek", sceIoLseek},
     
     {0x04B30CB2, "sceIoDevctl", hle_unimplemented},
     {0x0CA71EA2, "sceKernelSendMsgPipe", hle_unimplemented},
@@ -68,6 +69,12 @@ NidBase niddata[] = {
 
     {0x4B879059, "sceKernelLibcGettimeofday", hle_unimplemented},
 
+    // sema
+    {0x1BD67366, "sceKernelCreateSema", sceKernelCreateSema},
+    {0x0C7B834B, "sceKernelWaitSema", sceKernelWaitSema},
+    {0xE6B761D1, "sceKernelSignalSema", sceKernelSignalSema},
+
+    
     // display and graphics
     {0x7A410B64, "sceDisplaySetFrameBuf", sceDisplaySetFrameBuf},
 
@@ -120,16 +127,64 @@ NidBase niddata[] = {
     {0xF32CBF34, "sceGxmSetFrontDepthWriteEnable", sceGxmSetFrontDepthWriteEnable},
     {0x5341BD46, "sceGxmTextureGetData", sceGxmTextureGetData},
     {0xED8B6C69, "sceGxmProgramCheck", sceGxmProgramCheck},
+    
     //sceCtrl
     {0xA497B150, "sceCtrlSetSamplingMode", hle_unimplemented},
     {0xA9C3CED6, "sceCtrlPeekBufferPositive", sceCtrlPeekBufferPositive},
     {0x67E7AB83, "sceCtrlReadBufferPositive", sceCtrlReadBufferPositive},
+    {0x860BF292, "sceCtrlPeekBufferPositiveExt2", sceCtrlPeekBufferPositiveExt2},
     
-    {0xB110C123, "sceKernelGetProcessTimeWide", hle_unimplemented},
+    {0xB110C123, "sceKernelGetProcessTimeWide", sceKernelGetProcessTimeWide},
     {0x5795E898, "sceDisplayWaitVblankStart", sceDisplayWaitVblankStart},
     {0x1B9C5D14, "sceTouchSetSamplingState", hle_unimplemented},
     {0xFF082DF0, "sceTouchPeek", sceTouchPeek},
-    
+
+    { 0x02DB3F5F, "sceAudioOutOutput", hle_unimplemented },
+    { 0x0FD2CDA2, "sceMotionReset", hle_unimplemented },
+    { 0x10A2CA25, "sceTouchGetPanelInfo", hle_unimplemented },
+    {0x126A3EB3, "sceGxmTextureGetWidth", sceGxmTextureGetWidth},
+    { 0x1BBDE3D9, "sceKernelDeleteThread", hle_unimplemented },
+    { 0x1E7043BF, "sceImeDialogInit", hle_unimplemented },
+    { 0x224A8AD8, "sceHidKeyboardRead", hle_unimplemented },
+    { 0x28034AC9, "sceMotionStartSampling", hle_unimplemented },
+    { 0x2A0D2F54, "sceHidMouseEnumerate", hle_unimplemented },
+    { 0x2EB3D046, "sceImeDialogGetResult", hle_unimplemented },
+    { 0x324F1B66, "sceCtrlGetControllerPortInfo", hle_unimplemented },
+    { 0x34BDFACE, "sceHidKeyboardEnumerate", hle_unimplemented },
+    { 0x3EB3380B, "sceGxmSetViewport", hle_unimplemented },
+    { 0x41194411, "sceTouchDisableTouchForce", hle_unimplemented },
+    {0x416764E3, "sceGxmTextureSetMinFilter", sceGxmTextureSetMinFilter},
+    { 0x42AE6BBC, "sceDisplayGetFrameBuf", hle_unimplemented },
+    { 0x47D679EA, "sceMotionGetSensorState", hle_unimplemented },
+    {0x5420A086, "sceGxmTextureGetHeight", sceGxmTextureGetHeight},
+    { 0x595D3FA6, "sceKernelGetSemaInfo", hle_unimplemented },
+    { 0x5BC341E4, "sceAudioOutOpenPort", hle_unimplemented },
+    { 0x64167F11, "sceAudioOutSetVolume", hle_unimplemented },
+    { 0x69E2E6B5, "sceAudioOutReleasePort", hle_unimplemented },
+    { 0x72FC1F54, "sceKernelTryLockMutex", hle_unimplemented },
+    { 0x838A3AF4, "sceImeDialogTerm", hle_unimplemented },
+    { 0x866EF048, "sceKernelPollSema", hle_unimplemented },
+    { 0x90530F2F, "sceCommonDialogUpdate", hle_unimplemented },
+    { 0x917EA390, "sceMotionSetDeadband", hle_unimplemented },
+    { 0x9C0180E1, "sceKernelDelayThreadCB", hle_unimplemented },
+    { 0x9C8B6624, "sceIoDread", hle_unimplemented },
+    {0x9CC2BFDF, "sceClibMemcmp", sceClibMemcmp},
+    { 0xAF09FCDB, "sceMotionSetTiltCorrection", hle_unimplemented },
+    { 0xAF32CB1D, "sceMotionStopSampling", hle_unimplemented },
+    { 0xB18370C2, "sceTouchEnableTouchForce", hle_unimplemented },
+    { 0xB1DC4378, "sceCtrlSetSamplingModeExt", hle_unimplemented },
+    { 0xBD0139F2, "sceKernelChangeThreadPriority", hle_unimplemented },
+    { 0xBDECBDC0, "sceHidMouseRead", hle_unimplemented },
+    { 0xCF0431FD, "sceImeDialogGetStatus", hle_unimplemented },
+    { 0xDA11D433, "sceCtrlSetLightBar", hle_unimplemented },
+    { 0xDACB2A41, "sceMotionSetAngleThreshold", hle_unimplemented },
+    { 0xDB32948A, "sceKernelDeleteSema", hle_unimplemented },
+    { 0xDBCAA0C9, "sceCtrlSetActuator", hle_unimplemented },
+    { 0xDD6AABFA, "sceGxmTextureSetPalette", hle_unimplemented },
+    { 0xDDB395A9, "sceKernelWaitThreadEnd", hle_unimplemented },
+    {0xE868D2B3, "sceGxmTextureGetFormat", sceGxmTextureGetFormat},
+    { 0xFA695FD7, "sceGxmTextureSetMagFilter", sceGxmTextureSetMagFilter},
+    { 0xFD93209D, "sceGxmSetFrontPolygonMode", hle_unimplemented },    
     
     
 };

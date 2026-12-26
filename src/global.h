@@ -10,6 +10,7 @@
 //static ResolvedStub *g_resolved = NULL;
 //static int g_resolved_count = 0;
 
+
 void set_resolved_stubs(ResolvedStub *stubs, int count) {
     g_resolved = stubs;
     g_resolved_count = count;

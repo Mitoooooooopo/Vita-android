@@ -17,7 +17,7 @@ add_library(vitacore SHARED
     ${S}/gxm/gxm_format.c ${S}/gxm/gxm.c ${S}/gxm/draw.c ${S}/gxm/textures.c
     ${S}/vpk/vpk_loader.c ${S}/vpk/fself.c ${S}/vpk/temp_file.c
     ${S}/vpk/resolve_input.c
-    ${S}/threading/mutex.c ${S}/threading/thread.c
+    ${S}/threading/mutex.c ${S}/threading/thread.c ${S}/threading/sema.c
     ${S}/memory/memblock.c ${S}/io/io.c
     ${S}/input/input.c
     ${S}/display/display.c ${S}/display/gl_thread.c)

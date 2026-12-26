@@ -231,3 +231,25 @@ uint32_t sceIoClose(HleArgs *args) {
     printf("[HLE] sceIoClose: fd=%d\n", fd);
     return 0;
 }
+
+
+uint32_t sceIoLseek(HleArgs *args) {
+    int64_t off = (int64_t)(((uint64_t)args->r3 << 32) | args->r2);
+    return hle_ret64((int64_t)lseek((int)args->r0, off, (int)args->sp0));
+}
+
+uint32_t sceIoRead(HleArgs *args) {
+    int fd = (int)args->r0;
+    if (fd == VITA_TTY_FD) return 0;
+    ssize_t n = read(fd, (void *)(uintptr_t)args->r1, args->r2);
+    if (n < 0) {
+        printf("[HLE] sceIoRead failed: fd=%d errno=%d\n", fd, errno);
+        return (uint32_t)-1;
+    }
+    return (uint32_t)n;
+}
+
+uint32_t sceIoLseek32(HleArgs *args) {
+    off_t p = lseek((int)args->r0, (int32_t)args->r1, (int)args->r2);
+    return p < 0 ? (uint32_t)-1 : (uint32_t)p;
+}

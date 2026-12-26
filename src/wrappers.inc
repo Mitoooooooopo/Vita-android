@@ -1,0 +1,516 @@
+// Generated wrapper declarations
+MAKE_WRAPPER(0)
+MAKE_WRAPPER(1)
+MAKE_WRAPPER(2)
+MAKE_WRAPPER(3)
+MAKE_WRAPPER(4)
+MAKE_WRAPPER(5)
+MAKE_WRAPPER(6)
+MAKE_WRAPPER(7)
+MAKE_WRAPPER(8)
+MAKE_WRAPPER(9)
+MAKE_WRAPPER(10)
+MAKE_WRAPPER(11)
+MAKE_WRAPPER(12)
+MAKE_WRAPPER(13)
+MAKE_WRAPPER(14)
+MAKE_WRAPPER(15)
+MAKE_WRAPPER(16)
+MAKE_WRAPPER(17)
+MAKE_WRAPPER(18)
+MAKE_WRAPPER(19)
+MAKE_WRAPPER(20)
+MAKE_WRAPPER(21)
+MAKE_WRAPPER(22)
+MAKE_WRAPPER(23)
+MAKE_WRAPPER(24)
+MAKE_WRAPPER(25)
+MAKE_WRAPPER(26)
+MAKE_WRAPPER(27)
+MAKE_WRAPPER(28)
+MAKE_WRAPPER(29)
+MAKE_WRAPPER(30)
+MAKE_WRAPPER(31)
+MAKE_WRAPPER(32)
+MAKE_WRAPPER(33)
+MAKE_WRAPPER(34)
+MAKE_WRAPPER(35)
+MAKE_WRAPPER(36)
+MAKE_WRAPPER(37)
+MAKE_WRAPPER(38)
+MAKE_WRAPPER(39)
+MAKE_WRAPPER(40)
+MAKE_WRAPPER(41)
+MAKE_WRAPPER(42)
+MAKE_WRAPPER(43)
+MAKE_WRAPPER(44)
+MAKE_WRAPPER(45)
+MAKE_WRAPPER(46)
+MAKE_WRAPPER(47)
+MAKE_WRAPPER(48)
+MAKE_WRAPPER(49)
+MAKE_WRAPPER(50)
+MAKE_WRAPPER(51)
+MAKE_WRAPPER(52)
+MAKE_WRAPPER(53)
+MAKE_WRAPPER(54)
+MAKE_WRAPPER(55)
+MAKE_WRAPPER(56)
+MAKE_WRAPPER(57)
+MAKE_WRAPPER(58)
+MAKE_WRAPPER(59)
+MAKE_WRAPPER(60)
+MAKE_WRAPPER(61)
+MAKE_WRAPPER(62)
+MAKE_WRAPPER(63)
+MAKE_WRAPPER(64)
+MAKE_WRAPPER(65)
+MAKE_WRAPPER(66)
+MAKE_WRAPPER(67)
+MAKE_WRAPPER(68)
+MAKE_WRAPPER(69)
+MAKE_WRAPPER(70)
+MAKE_WRAPPER(71)
+MAKE_WRAPPER(72)
+MAKE_WRAPPER(73)
+MAKE_WRAPPER(74)
+MAKE_WRAPPER(75)
+MAKE_WRAPPER(76)
+MAKE_WRAPPER(77)
+MAKE_WRAPPER(78)
+MAKE_WRAPPER(79)
+MAKE_WRAPPER(80)
+MAKE_WRAPPER(81)
+MAKE_WRAPPER(82)
+MAKE_WRAPPER(83)
+MAKE_WRAPPER(84)
+MAKE_WRAPPER(85)
+MAKE_WRAPPER(86)
+MAKE_WRAPPER(87)
+MAKE_WRAPPER(88)
+MAKE_WRAPPER(89)
+MAKE_WRAPPER(90)
+MAKE_WRAPPER(91)
+MAKE_WRAPPER(92)
+MAKE_WRAPPER(93)
+MAKE_WRAPPER(94)
+MAKE_WRAPPER(95)
+MAKE_WRAPPER(96)
+MAKE_WRAPPER(97)
+MAKE_WRAPPER(98)
+MAKE_WRAPPER(99)
+MAKE_WRAPPER(100)
+MAKE_WRAPPER(101)
+MAKE_WRAPPER(102)
+MAKE_WRAPPER(103)
+MAKE_WRAPPER(104)
+MAKE_WRAPPER(105)
+MAKE_WRAPPER(106)
+MAKE_WRAPPER(107)
+MAKE_WRAPPER(108)
+MAKE_WRAPPER(109)
+MAKE_WRAPPER(110)
+MAKE_WRAPPER(111)
+MAKE_WRAPPER(112)
+MAKE_WRAPPER(113)
+MAKE_WRAPPER(114)
+MAKE_WRAPPER(115)
+MAKE_WRAPPER(116)
+MAKE_WRAPPER(117)
+MAKE_WRAPPER(118)
+MAKE_WRAPPER(119)
+MAKE_WRAPPER(120)
+MAKE_WRAPPER(121)
+MAKE_WRAPPER(122)
+MAKE_WRAPPER(123)
+MAKE_WRAPPER(124)
+MAKE_WRAPPER(125)
+MAKE_WRAPPER(126)
+MAKE_WRAPPER(127)
+MAKE_WRAPPER(128)
+MAKE_WRAPPER(129)
+MAKE_WRAPPER(130)
+MAKE_WRAPPER(131)
+MAKE_WRAPPER(132)
+MAKE_WRAPPER(133)
+MAKE_WRAPPER(134)
+MAKE_WRAPPER(135)
+MAKE_WRAPPER(136)
+MAKE_WRAPPER(137)
+MAKE_WRAPPER(138)
+MAKE_WRAPPER(139)
+MAKE_WRAPPER(140)
+MAKE_WRAPPER(141)
+MAKE_WRAPPER(142)
+MAKE_WRAPPER(143)
+MAKE_WRAPPER(144)
+MAKE_WRAPPER(145)
+MAKE_WRAPPER(146)
+MAKE_WRAPPER(147)
+MAKE_WRAPPER(148)
+MAKE_WRAPPER(149)
+MAKE_WRAPPER(150)
+MAKE_WRAPPER(151)
+MAKE_WRAPPER(152)
+MAKE_WRAPPER(153)
+MAKE_WRAPPER(154)
+MAKE_WRAPPER(155)
+MAKE_WRAPPER(156)
+MAKE_WRAPPER(157)
+MAKE_WRAPPER(158)
+MAKE_WRAPPER(159)
+MAKE_WRAPPER(160)
+MAKE_WRAPPER(161)
+MAKE_WRAPPER(162)
+MAKE_WRAPPER(163)
+MAKE_WRAPPER(164)
+MAKE_WRAPPER(165)
+MAKE_WRAPPER(166)
+MAKE_WRAPPER(167)
+MAKE_WRAPPER(168)
+MAKE_WRAPPER(169)
+MAKE_WRAPPER(170)
+MAKE_WRAPPER(171)
+MAKE_WRAPPER(172)
+MAKE_WRAPPER(173)
+MAKE_WRAPPER(174)
+MAKE_WRAPPER(175)
+MAKE_WRAPPER(176)
+MAKE_WRAPPER(177)
+MAKE_WRAPPER(178)
+MAKE_WRAPPER(179)
+MAKE_WRAPPER(180)
+MAKE_WRAPPER(181)
+MAKE_WRAPPER(182)
+MAKE_WRAPPER(183)
+MAKE_WRAPPER(184)
+MAKE_WRAPPER(185)
+MAKE_WRAPPER(186)
+MAKE_WRAPPER(187)
+MAKE_WRAPPER(188)
+MAKE_WRAPPER(189)
+MAKE_WRAPPER(190)
+MAKE_WRAPPER(191)
+MAKE_WRAPPER(192)
+MAKE_WRAPPER(193)
+MAKE_WRAPPER(194)
+MAKE_WRAPPER(195)
+MAKE_WRAPPER(196)
+MAKE_WRAPPER(197)
+MAKE_WRAPPER(198)
+MAKE_WRAPPER(199)
+MAKE_WRAPPER(200)
+MAKE_WRAPPER(201)
+MAKE_WRAPPER(202)
+MAKE_WRAPPER(203)
+MAKE_WRAPPER(204)
+MAKE_WRAPPER(205)
+MAKE_WRAPPER(206)
+MAKE_WRAPPER(207)
+MAKE_WRAPPER(208)
+MAKE_WRAPPER(209)
+MAKE_WRAPPER(210)
+MAKE_WRAPPER(211)
+MAKE_WRAPPER(212)
+MAKE_WRAPPER(213)
+MAKE_WRAPPER(214)
+MAKE_WRAPPER(215)
+MAKE_WRAPPER(216)
+MAKE_WRAPPER(217)
+MAKE_WRAPPER(218)
+MAKE_WRAPPER(219)
+MAKE_WRAPPER(220)
+MAKE_WRAPPER(221)
+MAKE_WRAPPER(222)
+MAKE_WRAPPER(223)
+MAKE_WRAPPER(224)
+MAKE_WRAPPER(225)
+MAKE_WRAPPER(226)
+MAKE_WRAPPER(227)
+MAKE_WRAPPER(228)
+MAKE_WRAPPER(229)
+MAKE_WRAPPER(230)
+MAKE_WRAPPER(231)
+MAKE_WRAPPER(232)
+MAKE_WRAPPER(233)
+MAKE_WRAPPER(234)
+MAKE_WRAPPER(235)
+MAKE_WRAPPER(236)
+MAKE_WRAPPER(237)
+MAKE_WRAPPER(238)
+MAKE_WRAPPER(239)
+MAKE_WRAPPER(240)
+MAKE_WRAPPER(241)
+MAKE_WRAPPER(242)
+MAKE_WRAPPER(243)
+MAKE_WRAPPER(244)
+MAKE_WRAPPER(245)
+MAKE_WRAPPER(246)
+MAKE_WRAPPER(247)
+MAKE_WRAPPER(248)
+MAKE_WRAPPER(249)
+MAKE_WRAPPER(250)
+MAKE_WRAPPER(251)
+MAKE_WRAPPER(252)
+MAKE_WRAPPER(253)
+MAKE_WRAPPER(254)
+MAKE_WRAPPER(255)
+
+WrapperFn wrappers[256] = {
+    wrapper_0,
+    wrapper_1,
+    wrapper_2,
+    wrapper_3,
+    wrapper_4,
+    wrapper_5,
+    wrapper_6,
+    wrapper_7,
+    wrapper_8,
+    wrapper_9,
+    wrapper_10,
+    wrapper_11,
+    wrapper_12,
+    wrapper_13,
+    wrapper_14,
+    wrapper_15,
+    wrapper_16,
+    wrapper_17,
+    wrapper_18,
+    wrapper_19,
+    wrapper_20,
+    wrapper_21,
+    wrapper_22,
+    wrapper_23,
+    wrapper_24,
+    wrapper_25,
+    wrapper_26,
+    wrapper_27,
+    wrapper_28,
+    wrapper_29,
+    wrapper_30,
+    wrapper_31,
+    wrapper_32,
+    wrapper_33,
+    wrapper_34,
+    wrapper_35,
+    wrapper_36,
+    wrapper_37,
+    wrapper_38,
+    wrapper_39,
+    wrapper_40,
+    wrapper_41,
+    wrapper_42,
+    wrapper_43,
+    wrapper_44,
+    wrapper_45,
+    wrapper_46,
+    wrapper_47,
+    wrapper_48,
+    wrapper_49,
+    wrapper_50,
+    wrapper_51,
+    wrapper_52,
+    wrapper_53,
+    wrapper_54,
+    wrapper_55,
+    wrapper_56,
+    wrapper_57,
+    wrapper_58,
+    wrapper_59,
+    wrapper_60,
+    wrapper_61,
+    wrapper_62,
+    wrapper_63,
+    wrapper_64,
+    wrapper_65,
+    wrapper_66,
+    wrapper_67,
+    wrapper_68,
+    wrapper_69,
+    wrapper_70,
+    wrapper_71,
+    wrapper_72,
+    wrapper_73,
+    wrapper_74,
+    wrapper_75,
+    wrapper_76,
+    wrapper_77,
+    wrapper_78,
+    wrapper_79,
+    wrapper_80,
+    wrapper_81,
+    wrapper_82,
+    wrapper_83,
+    wrapper_84,
+    wrapper_85,
+    wrapper_86,
+    wrapper_87,
+    wrapper_88,
+    wrapper_89,
+    wrapper_90,
+    wrapper_91,
+    wrapper_92,
+    wrapper_93,
+    wrapper_94,
+    wrapper_95,
+    wrapper_96,
+    wrapper_97,
+    wrapper_98,
+    wrapper_99,
+    wrapper_100,
+    wrapper_101,
+    wrapper_102,
+    wrapper_103,
+    wrapper_104,
+    wrapper_105,
+    wrapper_106,
+    wrapper_107,
+    wrapper_108,
+    wrapper_109,
+    wrapper_110,
+    wrapper_111,
+    wrapper_112,
+    wrapper_113,
+    wrapper_114,
+    wrapper_115,
+    wrapper_116,
+    wrapper_117,
+    wrapper_118,
+    wrapper_119,
+    wrapper_120,
+    wrapper_121,
+    wrapper_122,
+    wrapper_123,
+    wrapper_124,
+    wrapper_125,
+    wrapper_126,
+    wrapper_127,
+    wrapper_128,
+    wrapper_129,
+    wrapper_130,
+    wrapper_131,
+    wrapper_132,
+    wrapper_133,
+    wrapper_134,
+    wrapper_135,
+    wrapper_136,
+    wrapper_137,
+    wrapper_138,
+    wrapper_139,
+    wrapper_140,
+    wrapper_141,
+    wrapper_142,
+    wrapper_143,
+    wrapper_144,
+    wrapper_145,
+    wrapper_146,
+    wrapper_147,
+    wrapper_148,
+    wrapper_149,
+    wrapper_150,
+    wrapper_151,
+    wrapper_152,
+    wrapper_153,
+    wrapper_154,
+    wrapper_155,
+    wrapper_156,
+    wrapper_157,
+    wrapper_158,
+    wrapper_159,
+    wrapper_160,
+    wrapper_161,
+    wrapper_162,
+    wrapper_163,
+    wrapper_164,
+    wrapper_165,
+    wrapper_166,
+    wrapper_167,
+    wrapper_168,
+    wrapper_169,
+    wrapper_170,
+    wrapper_171,
+    wrapper_172,
+    wrapper_173,
+    wrapper_174,
+    wrapper_175,
+    wrapper_176,
+    wrapper_177,
+    wrapper_178,
+    wrapper_179,
+    wrapper_180,
+    wrapper_181,
+    wrapper_182,
+    wrapper_183,
+    wrapper_184,
+    wrapper_185,
+    wrapper_186,
+    wrapper_187,
+    wrapper_188,
+    wrapper_189,
+    wrapper_190,
+    wrapper_191,
+    wrapper_192,
+    wrapper_193,
+    wrapper_194,
+    wrapper_195,
+    wrapper_196,
+    wrapper_197,
+    wrapper_198,
+    wrapper_199,
+    wrapper_200,
+    wrapper_201,
+    wrapper_202,
+    wrapper_203,
+    wrapper_204,
+    wrapper_205,
+    wrapper_206,
+    wrapper_207,
+    wrapper_208,
+    wrapper_209,
+    wrapper_210,
+    wrapper_211,
+    wrapper_212,
+    wrapper_213,
+    wrapper_214,
+    wrapper_215,
+    wrapper_216,
+    wrapper_217,
+    wrapper_218,
+    wrapper_219,
+    wrapper_220,
+    wrapper_221,
+    wrapper_222,
+    wrapper_223,
+    wrapper_224,
+    wrapper_225,
+    wrapper_226,
+    wrapper_227,
+    wrapper_228,
+    wrapper_229,
+    wrapper_230,
+    wrapper_231,
+    wrapper_232,
+    wrapper_233,
+    wrapper_234,
+    wrapper_235,
+    wrapper_236,
+    wrapper_237,
+    wrapper_238,
+    wrapper_239,
+    wrapper_240,
+    wrapper_241,
+    wrapper_242,
+    wrapper_243,
+    wrapper_244,
+    wrapper_245,
+    wrapper_246,
+    wrapper_247,
+    wrapper_248,
+    wrapper_249,
+    wrapper_250,
+    wrapper_251,
+    wrapper_252,
+    wrapper_253,
+    wrapper_254,
+    wrapper_255
+};
