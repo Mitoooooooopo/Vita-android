@@ -226,7 +226,7 @@ static void do_draw(void *p) {
                    d->indices);
     
     GLenum err = glGetError();
-    if (err) printf("[HLE] draw GL error 0x%X\n", err);
+    if (err) TRACE("[HLE] draw GL error 0x%X\n", err);
     
     for (uint32_t i = 0; i < d->vp->attribute_count; i++)
         glDisableVertexAttribArray(d->vp->attributes[i].regIndex / 4);
@@ -242,11 +242,11 @@ uint32_t sceGxmDraw(HleArgs *args) {
     uint32_t index_count = args->sp0;
 
     if (!ctx) {
-        printf("[HLE] sceGxmDraw: null context\n");
+        TRACE("[HLE] sceGxmDraw: null context\n");
         return 0x805B0004;
     }
     if (!ctx->vertex_program || !ctx->fragment_program) {
-        printf("[HLE] sceGxmDraw: missing vertex/fragment program (v=0x%08X f=0x%08X)\n",
+        TRACE("[HLE] sceGxmDraw: missing vertex/fragment program (v=0x%08X f=0x%08X)\n",
                ctx->vertex_program, ctx->fragment_program);
         return 0x805B0004;
     }
@@ -254,7 +254,7 @@ uint32_t sceGxmDraw(HleArgs *args) {
     SceGxmVertexProgram *vp = (SceGxmVertexProgram *)(uintptr_t)ctx->vertex_program;
     SceGxmFragmentProgram *fp = (SceGxmFragmentProgram *)(uintptr_t)ctx->fragment_program;
 
-    printf("[HLE] sceGxmDraw: ctx=%p prim=%u idx_type=%u idx_data=0x%08X count=%u "
+    TRACE("[HLE] sceGxmDraw: ctx=%p prim=%u idx_type=%u idx_data=0x%08X count=%u "
            "(vp=%p fp=%p gl_program=%u)\n",
            ctx, prim_type, index_type, index_data_ptr, index_count,
            (void *)vp, (void *)fp, fp->gl_program);

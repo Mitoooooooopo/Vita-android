@@ -15,7 +15,7 @@ typedef uint32_t (*GuestThreadFunc)(uint32_t size, uint32_t argp);
 static void *thread_trampoline(void *arg) {
     ThreadEntry *t = (ThreadEntry *)arg;
 
-    printf("[HLE] thread '%s' (uid=%d) starting at 0x%X\n",
+    TRACE("[HLE] thread '%s' (uid=%d) starting at 0x%X\n",
            t->name, t->uid, t->entry_addr);
 
     self = t;
@@ -24,7 +24,7 @@ static void *thread_trampoline(void *arg) {
     uint32_t ret = guest_func(t->arg_size, t->arg_addr);
     
     t->exit_status = (int)ret;
-    printf("[HLE] thread '%s' (uid=%d) returned %d\n",
+    TRACE("[HLE] thread '%s' (uid=%d) returned %d\n",
            t->name, t->uid, t->exit_status);
 
     return NULL;
@@ -66,7 +66,7 @@ uint32_t sceKernelCreateThread(HleArgs *args) {
     t->entry_addr = entry_addr;
     strncpy(t->name, name, sizeof(t->name) - 1);
 
-    printf("[HLE] CreateThread: name='%s' entry=0x%X -> uid=%d\n",
+    TRACE("[HLE] CreateThread: name='%s' entry=0x%X -> uid=%d\n",
            name, entry_addr, uid);
 
     return (uint32_t)uid; // thread is created but NOT started yet

@@ -77,7 +77,7 @@ uint32_t sceIoOpen(HleArgs *args) {
     uint32_t vita_mode = args->r2;
 
     if (strcmp(path, "tty0:") == 0) {
-        printf("[HLE] sceIoOpen: redirecting tty0: to host stdout\n");
+        TRACE("[HLE] sceIoOpen: redirecting tty0: to host stdout\n");
         return VITA_TTY_FD;
     }
 
@@ -89,7 +89,7 @@ uint32_t sceIoOpen(HleArgs *args) {
 
     int host_flags = vita_open_flags_to_host(vita_flags);
     if (host_flags < 0) {
-        printf("[HLE] sceIoOpen: invalid flags 0x%X\n", vita_flags);
+        TRACE("[HLE] sceIoOpen: invalid flags 0x%X\n", vita_flags);
         return (uint32_t)-1;
     }
 
@@ -109,7 +109,7 @@ uint32_t sceIoOpen(HleArgs *args) {
         return (uint32_t)-1;
     }
 
-    printf("[HLE] sceIoOpen: path='%s' -> host='%s' flags=0x%X fd=%d\n",
+    TRACE("[HLE] sceIoOpen: path='%s' -> host='%s' flags=0x%X fd=%d\n",
            path, host_path, vita_flags, fd);
     return (uint32_t)fd;
 }
@@ -161,7 +161,7 @@ uint32_t sceIoGetstatByFd(HleArgs *args) {
      
          out->st_mode = 0020000 | 0666; // Character device
      
-         printf("[HLE] GetstatByFd: virtual tty0 success\n");
+         TRACE("[HLE] GetstatByFd: virtual tty0 success\n");
          return 0;
      }
 
@@ -185,7 +185,7 @@ uint32_t sceIoGetstatByFd(HleArgs *args) {
     convert_time(host_stat.st_atim.tv_sec, &out->atime);
     convert_time(host_stat.st_mtim.tv_sec, &out->mtime);
     
-    printf("[HLE] sceIoGetstatByFd: fd=%d size=%lld\n",
+    TRACE("[HLE] sceIoGetstatByFd: fd=%d size=%lld\n",
            fd, (long long)out->st_size);
 
     return 0;
@@ -208,7 +208,7 @@ uint32_t sceIoWrite(HleArgs *args) {
         return (uint32_t)-1;
     }
 
-    printf("[HLE] sceIoWrite: fd=%d size=%u written=%zd\n", fd, size, written);
+    TRACE("[HLE] sceIoWrite: fd=%d size=%u written=%zd\n", fd, size, written);
     return (uint32_t)written;
 }
     //return (uint32_t)-1;
@@ -228,7 +228,7 @@ uint32_t sceIoClose(HleArgs *args) {
         return (uint32_t)-1;
     }
 
-    printf("[HLE] sceIoClose: fd=%d\n", fd);
+    TRACE("[HLE] sceIoClose: fd=%d\n", fd);
     return 0;
 }
 

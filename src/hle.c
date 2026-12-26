@@ -66,7 +66,7 @@ uint32_t sceClibMemcmp(HleArgs *args) {
 }
 
 uint32_t sceKernelExitProcess(HleArgs *args) {
-    printf("[HLE] sceKernelExitProcess(code=%u)\n", args->r0);
+    TRACE("[HLE] sceKernelExitProcess(code=%u)\n", args->r0);
     exit(args->r0);
 }
 
@@ -105,8 +105,9 @@ uint32_t sceRtcGetTickResolution(HleArgs *args) {
 }
 
 uint32_t hle_unimplemented(HleArgs *args) {
-    printf("[HLE] unimplemented stub called: r0=0x%08X r1=0x%08X r2=0x%08X r3=0x%08X\n",
-           args->r0, args->r1, args->r2, args->r3);
+    (void)args;
+    //printf("[HLE] unimplemented stub called: r0=0x%08X r1=0x%08X r2=0x%08X r3=0x%08X\n",
+      //     args->r0, args->r1, args->r2, args->r3);
     return 0;
 }
 

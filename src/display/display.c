@@ -261,7 +261,7 @@ uint32_t sceDisplaySetFrameBuf(HleArgs *args) {
     uint32_t sync_mode = args->r1;
 
     if (!fb || fb->base == 0) {
-        printf("[HLE] sceDisplaySetFrameBuf: null framebuffer, ignoring\n");
+        TRACE("[HLE] sceDisplaySetFrameBuf: null framebuffer, ignoring\n");
         return 0;
     }
 

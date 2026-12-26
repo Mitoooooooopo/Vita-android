@@ -29,7 +29,7 @@ static const char *compile_and_cache_shader(uint32_t program_ptr, const SceGxmPr
     }
 
     if (g_shader_cache_count >= MAX_CACHED_SHADERS) {
-        printf("[HLE]   shader cache full, not compiling program=0x%08X\n", program_ptr);
+        TRACE("[HLE]   shader cache full, not compiling program=0x%08X\n", program_ptr);
         return NULL;
     }
 
@@ -61,8 +61,8 @@ static const char *compile_and_cache_shader(uint32_t program_ptr, const SceGxmPr
     g_shader_cache[g_shader_cache_count].glsl_source = glsl;
     g_shader_cache_count++;
 
-    printf("[HLE]   compiled program=0x%08X -> %zu bytes GLSL\n", program_ptr, strlen(glsl));
-    printf("[HLE]   --- GLSL start ---\n%s\n[HLE]   --- GLSL end ---\n", glsl);
+    TRACE("[HLE]   compiled program=0x%08X -> %zu bytes GLSL\n", program_ptr, strlen(glsl));
+    TRACE("[HLE]   --- GLSL start ---\n%s\n[HLE]   --- GLSL end ---\n", glsl);
 
     return glsl;
 }
@@ -80,7 +80,7 @@ uint32_t sceGxmShaderPatcherCreate(HleArgs *args) {
     uint32_t *out = (uint32_t *)(uintptr_t)args->r1;
     if (!out) return 0x805B0004;
     *out = (uint32_t)(uintptr_t)fake_patcher;
-    printf("[HLE] sceGxmShaderPatcherCreate: patcher=%p\n", (void *)fake_patcher);
+    TRACE("[HLE] sceGxmShaderPatcherCreate: patcher=%p\n", (void *)fake_patcher);
     return 0;
 }
 
@@ -91,9 +91,9 @@ uint32_t sceGxmShaderPatcherRegisterProgram(HleArgs *args) {
 
     const SceGxmProgram *prog = (const SceGxmProgram *)(uintptr_t)program_ptr;
 
-    printf("[HLE] sceGxmShaderPatcherRegisterProgram: patcher=0x%08X program=0x%08X out_id=0x%08X\n",
+    TRACE("[HLE] sceGxmShaderPatcherRegisterProgram: patcher=0x%08X program=0x%08X out_id=0x%08X\n",
            patcher_ptr, program_ptr, out_id_ptr);
-    printf("[HLE]   magic=0x%08X size=0x%X parameter_count=%u\n",
+    TRACE("[HLE]   magic=0x%08X size=0x%X parameter_count=%u\n",
            prog->magic, prog->size, prog->parameter_count);
 
     if (prog->magic == GXP_MAGIC && prog->size > 0 && prog->size < 1024 * 1024) {
@@ -111,19 +111,19 @@ uint32_t sceGxmShaderPatcherRegisterProgram(HleArgs *args) {
 }
 
 uint32_t sceGxmProgramCheck(HleArgs *args) {
-    printf("[HLE] sceGxmProgramCheck: program=0x%08X\n", args->r0);
+    TRACE("[HLE] sceGxmProgramCheck: program=0x%08X\n", args->r0);
     return 0;
 }
 
 uint32_t sceGxmShaderPatcherGetProgramFromId(HleArgs *args) {
     uint32_t program_id = args->r0;
 
-    printf("[HLE] sceGxmShaderPatcherGetProgramFromId: id=0x%08X\n", program_id);
+    TRACE("[HLE] sceGxmShaderPatcherGetProgramFromId: id=0x%08X\n", program_id);
 
     // Our fake programId IS the program's address (set in
     // sceGxmShaderPatcherRegisterProgram), so resolving it back
     // to a SceGxmProgram* is just the identity function.
-    printf("[HLE]   resolved id=0x%08X -> program=0x%08X\n", program_id, program_id);
+    TRACE("[HLE]   resolved id=0x%08X -> program=0x%08X\n", program_id, program_id);
 
     return program_id;  // returned in r0, which the guest reads as const SceGxmProgram*
 }
@@ -135,11 +135,11 @@ uint32_t sceGxmProgramFindParameterByName(HleArgs *args) {
     const SceGxmProgram *prog = (const SceGxmProgram *)(uintptr_t)program_ptr;
     const char *name = (const char *)(uintptr_t)name_ptr;
 
-    printf("[HLE] sceGxmProgramFindParameterByName: program=0x%08X name=\"%s\"\n",
+    TRACE("[HLE] sceGxmProgramFindParameterByName: program=0x%08X name=\"%s\"\n",
            program_ptr, name);
 
     if (!prog || !name) {
-        printf("[HLE]   null program or name\n");
+        TRACE("[HLE]   null program or name\n");
         return 0;
     }
 
@@ -155,13 +155,13 @@ uint32_t sceGxmProgramFindParameterByName(HleArgs *args) {
         const char *param_name = (const char *)((const uint8_t *)&param->name_offset + param->name_offset);
 
         if (strcmp(param_name, name) == 0) {
-            printf("[HLE]   found parameter \"%s\" at index %u -> 0x%08X\n",
+            TRACE("[HLE]   found parameter \"%s\" at index %u -> 0x%08X\n",
                    name, i, (uint32_t)(uintptr_t)param);
             return (uint32_t)(uintptr_t)param;
         }
     }
 
-    printf("[HLE]   parameter \"%s\" NOT FOUND\n", name);
+    TRACE("[HLE]   parameter \"%s\" NOT FOUND\n", name);
     return 0;
 }
 
@@ -169,11 +169,11 @@ uint32_t sceGxmProgramParameterGetResourceIndex(HleArgs *args) {
     uint32_t param_ptr = args->r0;
     const SceGxmProgramParameter *param = (const SceGxmProgramParameter *)(uintptr_t)param_ptr;
 
-    printf("[HLE] sceGxmProgramParameterGetResourceIndex: param=0x%08X\n", param_ptr);
+    TRACE("[HLE] sceGxmProgramParameterGetResourceIndex: param=0x%08X\n", param_ptr);
 
     if (!param) return 0;
 
-    printf("[HLE]   resource_index=%u\n", param->resource_index);
+    TRACE("[HLE]   resource_index=%u\n", param->resource_index);
     return param->resource_index;
 }
 
@@ -182,7 +182,7 @@ uint32_t sceGxmMapMemory(HleArgs *args) {
     uint32_t size = args->r1;
     uint32_t attr = args->r2;
 
-    printf("[HLE] sceGxmMapMemory: base=0x%08X size=0x%08X attr=0x%08X (no-op, unified address space)\n",
+    TRACE("[HLE] sceGxmMapMemory: base=0x%08X size=0x%08X attr=0x%08X (no-op, unified address space)\n",
            base, size, attr);
 
     return 0;
@@ -198,13 +198,13 @@ uint32_t sceGxmShaderPatcherCreateVertexProgram(HleArgs *args) {
     uint32_t stream_count = args->sp1;
     uint32_t out_vertex_program_ptr = args->sp2;
 
-    printf("[HLE] sceGxmShaderPatcherCreateVertexProgram: patcher=0x%08X id=0x%08X "
+    TRACE("[HLE] sceGxmShaderPatcherCreateVertexProgram: patcher=0x%08X id=0x%08X "
            "attrs=0x%08X count=%u streams=0x%08X count=%u out=0x%08X\n",
            shader_patcher, program_id, attributes_ptr, attribute_count,
            streams_ptr, stream_count, out_vertex_program_ptr);
 
     if (attribute_count > MAX_VERTEX_ATTRIBUTES || stream_count > MAX_VERTEX_STREAMS) {
-        printf("[HLE]   attribute/stream count exceeds fixed limit (%u/%u)\n",
+        TRACE("[HLE]   attribute/stream count exceeds fixed limit (%u/%u)\n",
                attribute_count, stream_count);
         return 0x805B0003; // SCE_GXM_ERROR_INVALID_VALUE
     }
@@ -234,7 +234,7 @@ uint32_t sceGxmShaderPatcherCreateVertexProgram(HleArgs *args) {
         *(uint32_t *)(uintptr_t)out_vertex_program_ptr = (uint32_t)(uintptr_t)vp;
     }
 
-    printf("[HLE]   created vertex program at 0x%08X (handle=%d)\n",
+    TRACE("[HLE]   created vertex program at 0x%08X (handle=%d)\n",
            (uint32_t)(uintptr_t)vp, handle);
 
     return 0;
@@ -244,7 +244,7 @@ uint32_t sceGxmShaderPatcherCreateVertexProgram(HleArgs *args) {
 static GLuint compile_gl_shader(GLenum type, const char *source) {
     GLuint shader = glCreateShader(type);
     if (!shader) {
-        printf("[HLE]   glCreateShader=0, err=0x%X, ctx=%p\n",
+        TRACE("[HLE]   glCreateShader=0, err=0x%X, ctx=%p\n",
                glGetError(), (void *)SDL_GL_GetCurrentContext());
         return 0;
     }
@@ -310,7 +310,7 @@ uint32_t sceGxmShaderPatcherCreateFragmentProgram(HleArgs *args) {
     uint32_t vertex_program_id = args->sp1;
     uint32_t out_fragment_program_ptr = args->sp2;
 
-    printf("[HLE] sceGxmShaderPatcherCreateFragmentProgram: patcher=0x%08X id=0x%08X "
+    TRACE("[HLE] sceGxmShaderPatcherCreateFragmentProgram: patcher=0x%08X id=0x%08X "
            "fmt=%u msaa=%u blend=0x%08X vertex=0x%08X out=0x%08X\n",
            shader_patcher, program_id, output_format, multisample_mode,
            blend_info_ptr, vertex_program_id, out_fragment_program_ptr);
@@ -322,7 +322,7 @@ uint32_t sceGxmShaderPatcherCreateFragmentProgram(HleArgs *args) {
     const char *frag_glsl = get_cached_shader_glsl((uint32_t)(uintptr_t)frag_prog);
 
     if (!vert_glsl || !frag_glsl) {
-        printf("[HLE]   missing cached GLSL (vert=%p frag=%p) — was RegisterProgram called for both?\n",
+        TRACE("[HLE]   missing cached GLSL (vert=%p frag=%p) — was RegisterProgram called for both?\n",
                (void *)vert_glsl, (void *)frag_glsl);
         return 0x805B0003;
     }
@@ -354,7 +354,7 @@ uint32_t sceGxmShaderPatcherCreateFragmentProgram(HleArgs *args) {
         *(uint32_t *)(uintptr_t)out_fragment_program_ptr = (uint32_t)(uintptr_t)fp;
     }
 
-    printf("[HLE]   linked GL program %u (handle=%d)\n", gl_program, handle);
+    TRACE("[HLE]   linked GL program %u (handle=%d)\n", gl_program, handle);
 
     return 0;
 }
@@ -393,7 +393,7 @@ uint32_t sceGxmSetUniformDataF(HleArgs *args) {
         memcpy(buf + slot * 4, src + i, 4);
     }
     
-    printf("[UNI] %s type=%u comps=%u idx=%d n=%u v=%f\n",
+    TRACE("[UNI] %s type=%u comps=%u idx=%d n=%u v=%f\n",
            (const char *)param + name_off, type, comps, index, count, src[0]);
     return 0;
 }

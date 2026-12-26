@@ -41,11 +41,11 @@ void apply_relocs(const uint8_t *r, size_t size, const uint32_t *base) {
 
     for (int k = 0; k < 8 && (size_t)k * 4 + 4 <= size; k++) {
         uint32_t w; memcpy(&w, r + k * 4, 4);
-        printf("[RELOC] word%d=0x%08X\n", k, w);
+        TRACE("[RELOC] word%d=0x%08X\n", k, w);
     }
     size_t zeros = 0;
     for (size_t k = 0; k < size; k++) zeros += r[k] == 0;
-    printf("[RELOC] zero bytes: %zu of %zu\n", zeros, size);
+    TRACE("[RELOC] zero bytes: %zu of %zu\n", zeros, size);
     
     while (r + 8 <= end) {
         uint32_t a, b, c;
@@ -56,7 +56,7 @@ void apply_relocs(const uint8_t *r, size_t size, const uint32_t *base) {
 
         static unsigned seen;
         if (code == 2 && seen++ < 5)
-            printf("[RELOC] abs32 fmt=%u sym=%u dat=%u b=0x%X next=0x%08X\n",
+            TRACE("[RELOC] abs32 fmt=%u sym=%u dat=%u b=0x%X next=0x%08X\n",
                    fmt, sym, dat, b, *(const uint32_t *)(r + 8));
                    
         if (fmt == 1) {
@@ -158,7 +158,7 @@ int fresolver(SceModuleInfo *sceinfo, LoadedImage *img, ResolvedStub *out, int m
 	uint8_t *end1 = import_end;
 	SceModuleImports_libent entry; 
 
-	printf("[RESOLVER] import_top=0x%X import_end=0x%X region_size=0x%X\n",
+	TRACE("[RESOLVER] import_top=0x%X import_end=0x%X region_size=0x%X\n",
 	       sceinfo->import_top, sceinfo->import_end,
 	       sceinfo->import_end - sceinfo->import_top);
 	
@@ -167,7 +167,7 @@ int fresolver(SceModuleInfo *sceinfo, LoadedImage *img, ResolvedStub *out, int m
 	while (cursor < end1) {
 	    // Read descriptor from mapped memory 
 	    if (entry_index >= max_out) {
-	            printf("[RESOLVER] ABORT: hit %d entries without reaching end — "
+	            TRACE("[RESOLVER] ABORT: hit %d entries without reaching end — "
 	                   "import_end is almost certainly wrong for this binary\n", max_out);
 	            break;
 	    }
@@ -175,13 +175,13 @@ int fresolver(SceModuleInfo *sceinfo, LoadedImage *img, ResolvedStub *out, int m
 	    memcpy(&entry, cursor, sizeof(entry));  
 
 	    if (entry.size == 0) {
-	        printf("[RESOLVER] ERROR: zero-size import descriptor at offset 0x%lX — "
+	        TRACE("[RESOLVER] ERROR: zero-size import descriptor at offset 0x%lX — "
 	               "stopping (likely read past real import table, check import_end)\n",
 	               (unsigned long)(cursor - (uint8_t*)import_start));
 	        break;
 	    } 
 
-	    printf("[RESOLVER] entry %d: size=0x%X nid=0x%08X funcs=%u (cursor=%p)\n",
+	    TRACE("[RESOLVER] entry %d: size=0x%X nid=0x%08X funcs=%u (cursor=%p)\n",
 	               entry_index, entry.size, entry.library_nid, entry.num_syms_funcs, cursor);
 	    
 
@@ -369,7 +369,7 @@ LoadedImage loader(Elf32_Ehdr e, int phnum,  FILE *elf) {
     
         apply_relocs(rel, phdrs[i].p_filesz, seg_base);
     
-        printf("[RELOC] applied %u bytes\n",
+        TRACE("[RELOC] applied %u bytes\n",
                (unsigned)phdrs[i].p_filesz);
     
         free(rel);
@@ -734,8 +734,8 @@ int main(int argv, const char *filename[])
 
   display_start(); 
   
-   printf("[BOOT] Jumping to confirmed entry point: 0x%08X\n", entry_vaddr);
-   printf("[BOOT] branching to: 0x%08lX (with thumb bit)\n", (unsigned long)((uintptr_t)entry_ptr | 1));
+   TRACE("[BOOT] Jumping to confirmed entry point: 0x%08X\n", entry_vaddr);
+   TRACE("[BOOT] branching to: 0x%08lX (with thumb bit)\n", (unsigned long)((uintptr_t)entry_ptr | 1));
    __asm__ volatile (
           "mov sp, %0\n\t"
           "bx  %1\n\t"
@@ -744,7 +744,7 @@ int main(int argv, const char *filename[])
           : "sp"
       );
          
-   printf("[BOOT] Returned from entry — should not print if sceKernelExitProcess ran\n");
+   TRACE("[BOOT] Returned from entry — should not print if sceKernelExitProcess ran\n");
 
 	return 0;
 }

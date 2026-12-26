@@ -26,7 +26,7 @@ void *host_alloc_tracked(const char *name, uint32_t type, uint32_t size, SceUID 
             memblock_table[i].size = size;
             memblock_table[i].in_use = 1;
 
-            printf("[HLE] host_alloc_tracked: name=%s type=0x%X size=0x%X -> handle=%u (host ptr=%p)\n",
+            TRACE("[HLE] host_alloc_tracked: name=%s type=0x%X size=0x%X -> handle=%u (host ptr=%p)\n",
                    name, type, size, next_handle, mem);
 
             if (out_handle) *out_handle = next_handle;
@@ -61,7 +61,7 @@ uint32_t sceKernelGetMemBlockBase(HleArgs *args) {
     }
 
     *ppBase = b->real_ptr;
-    printf("[HLE] GetMemBlockBase: handle=%u -> base=%p\n", handle, b->real_ptr);
+    TRACE("[HLE] GetMemBlockBase: handle=%u -> base=%p\n", handle, b->real_ptr);
     return 0;
 }
 
@@ -75,7 +75,7 @@ if (!b) {
     return -1;
 }
 
-printf("[HLE] FreeMemBlock: handle=%u ptr=%p size=0x%X\n",
+TRACE("[HLE] FreeMemBlock: handle=%u ptr=%p size=0x%X\n",
        handle, b->real_ptr, b->size);
 
 // Release host memory

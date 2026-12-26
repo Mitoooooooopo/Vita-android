@@ -26,7 +26,7 @@ uint32_t sceKernelCreateLwMutex(HleArgs *args) {
 
             mutex_table[i].vita_handle = pWork;
             mutex_table[i].in_use = 1;
-            printf("[HLE] CreateLwMutex: pWork=%p name=%s attr=0x%X -> slot %d\n",
+            TRACE("[HLE] CreateLwMutex: pWork=%p name=%s attr=0x%X -> slot %d\n",
                    pWork, name, attr, i);
             return 0;
         }
@@ -89,7 +89,7 @@ uint32_t sceKernelCreateMutex(HleArgs *args) {
                 
             heavy_mutex_table[i].in_use = 1;
 
-            printf("[HLE] CreateMutex: name=%s attr=0x%X initCount=%d -> uid=%u\n",
+            TRACE("[HLE] CreateMutex: name=%s attr=0x%X initCount=%d -> uid=%u\n",
                    name, attr, initCount, next_mutex_uid);
 
             return next_mutex_uid++;

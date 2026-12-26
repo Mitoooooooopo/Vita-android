@@ -11,7 +11,7 @@ static int g_gxm_inited = 0;
 
 uint32_t sceGxmInitialize(HleArgs *args) {
     g_gxm_inited = 1;
-    printf("[HLE] sceGxmInitialize: ok\n");
+    TRACE("[HLE] sceGxmInitialize: ok\n");
     return 0;
 }
 
@@ -20,7 +20,7 @@ uint32_t sceGxmColorSurfaceInit(HleArgs *args) {
     // pure struct fill-in; the guest already wrote most fields itself via
     // its own SDK-side sceGxmColorSurfaceInit wrapper before this HLE call —
     // nothing for the host to compute, just acknowledge.
-    printf("[HLE] sceGxmColorSurfaceInit: ok\n");
+    TRACE("[HLE] sceGxmColorSurfaceInit: ok\n");
     return 0;
 }
 
@@ -31,7 +31,7 @@ uint32_t sceGxmCreateContext(HleArgs *args) {
     uint32_t out_ptr_addr = args->r1; 
 
     if (!params || !out_ptr_addr) {
-        printf("[HLE] sceGxmCreateContext: bad args (params=%p out=0x%08X)\n",
+        TRACE("[HLE] sceGxmCreateContext: bad args (params=%p out=0x%08X)\n",
                (void*)params, out_ptr_addr);
         return 0x805B0000; // placeholder error code — replace with real SCE_GXM_ERROR_INVALID_POINTER once you pull the enum
     }
@@ -51,7 +51,7 @@ uint32_t sceGxmCreateContext(HleArgs *args) {
 
     *(uint32_t *)(uintptr_t)out_ptr_addr = (uint32_t)(uintptr_t)ctx;
 
-    printf("[HLE] sceGxmCreateContext: ok, handle=%u ptr=%p "
+    TRACE("[HLE] sceGxmCreateContext: ok, handle=%u ptr=%p "
            "(vdm=%u vertex=%u frag=%u fragUsse=%u)\n",
            handle, ctx,
            params->vdmRingBufferMemSize,
@@ -79,7 +79,7 @@ uint32_t sceGxmCreateRenderTarget(HleArgs *args) {
     uint32_t out_ptr_addr = args->r1;
     *(uint32_t *)(uintptr_t)out_ptr_addr = (uint32_t)(uintptr_t)rt;
 
-    printf("[HLE] sceGxmCreateRenderTarget: %ux%u, handle=%u ptr=%p\n",
+    TRACE("[HLE] sceGxmCreateRenderTarget: %ux%u, handle=%u ptr=%p\n",
            params->width, params->height, handle, rt);
     return 0;
 }
@@ -95,7 +95,7 @@ uint32_t sceGxmSyncObjectCreate(HleArgs *args) {
     uint32_t out_ptr_addr = args->r0;
     *(uint32_t *)(uintptr_t)out_ptr_addr = (uint32_t)(uintptr_t)sync;
 
-    printf("[HLE] sceGxmSyncObjectCreate: ok, handle=%u ptr=%p\n", handle, sync);
+    TRACE("[HLE] sceGxmSyncObjectCreate: ok, handle=%u ptr=%p\n", handle, sync);
     return 0;
 }
 
@@ -130,7 +130,7 @@ uint32_t sceGxmDisplayQueueAddEntry(HleArgs *args) {
     void *callback_data = (void *)(uintptr_t)args->r2;
 
     uint8_t *raw = (uint8_t *)callback_data;
-    printf("[HLE] raw bytes at callback_data=%p: %02X %02X %02X %02X %02X %02X %02X %02X\n",
+    TRACE("[HLE] raw bytes at callback_data=%p: %02X %02X %02X %02X %02X %02X %02X %02X\n",
            callback_data, raw[0], raw[1], raw[2], raw[3], raw[4], raw[5], raw[6], raw[7]);
 
     // guest passed &fb_ptr — a pointer to the real framebuffer pointer
@@ -145,12 +145,12 @@ uint32_t sceGxmDisplayQueueAddEntry(HleArgs *args) {
     g_fb.valid       = 1;
     pthread_mutex_unlock(&g_fb.lock);
 
-    printf("[HLE] sceGxmDisplayQueueAddEntry: published frame, base=0x%08X\n", fb_addr);
+    TRACE("[HLE] sceGxmDisplayQueueAddEntry: published frame, base=0x%08X\n", fb_addr);
     return 0;
 }
 
 uint32_t sceGxmDisplayQueueFinish(HleArgs *args) {
-    printf("[HLE] sceGxmDisplayQueueFinish: ok\n");
+    TRACE("[HLE] sceGxmDisplayQueueFinish: ok\n");
     return 0;
 }
 
@@ -159,12 +159,12 @@ uint32_t sceGxmSetVertexProgram(HleArgs *args) {
     uint32_t vertex_program = args->r1;
 
     if (!ctx) {
-        printf("[HLE] sceGxmSetVertexProgram: null context\n");
+        TRACE("[HLE] sceGxmSetVertexProgram: null context\n");
         return 0x805B0004; // SCE_GXM_ERROR_INVALID_POINTER
     }
 
     ctx->vertex_program = vertex_program;
-    printf("[HLE] sceGxmSetVertexProgram: ctx=%p program=0x%08X\n", ctx, vertex_program);
+    TRACE("[HLE] sceGxmSetVertexProgram: ctx=%p program=0x%08X\n", ctx, vertex_program);
     return 0;
 }
 
@@ -173,12 +173,12 @@ uint32_t sceGxmSetFragmentProgram(HleArgs *args) {
     uint32_t fragment_program = args->r1;
 
     if (!ctx) {
-        printf("[HLE] sceGxmSetFragmentProgram: null context\n");
+        TRACE("[HLE] sceGxmSetFragmentProgram: null context\n");
         return 0x805B0004;
     }
 
     ctx->fragment_program = fragment_program;
-    printf("[HLE] sceGxmSetFragmentProgram: ctx=%p program=0x%08X\n", ctx, fragment_program);
+    TRACE("[HLE] sceGxmSetFragmentProgram: ctx=%p program=0x%08X\n", ctx, fragment_program);
     return 0;
 }
 
@@ -188,7 +188,7 @@ uint32_t sceGxmSetVertexStream(HleArgs *args) {
     uint32_t stream_data  = args->r2;
 
     if (!ctx) {
-        printf("[HLE] sceGxmSetVertexStream: null context\n");
+        TRACE("[HLE] sceGxmSetVertexStream: null context\n");
         return 0x805B0004;
     }
     if (stream_index >= MAX_VERTEX_STREAMS) {
@@ -197,7 +197,7 @@ uint32_t sceGxmSetVertexStream(HleArgs *args) {
     }
 
     ctx->vertex_stream_data[stream_index] = stream_data;
-    printf("[HLE] sceGxmSetVertexStream: ctx=%p index=%u data=0x%08X\n",
+    TRACE("[HLE] sceGxmSetVertexStream: ctx=%p index=%u data=0x%08X\n",
            ctx, stream_index, stream_data);
     return 0;
 }
