@@ -17,6 +17,8 @@ typedef struct {
     pthread_t host_thread;
     uint32_t entry_addr;      // guest function pointer (identity-mapped, so directly callable)
     uint32_t arg_addr;        // guest arg pointer passed to entry
+    uint32_t arg_size;
+    uint32_t tls[0x100];
     char name[32];
     int exit_status;
 } ThreadEntry;

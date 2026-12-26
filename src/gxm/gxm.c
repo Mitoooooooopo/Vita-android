@@ -221,3 +221,7 @@ uint32_t sceGxmSetFrontStencilFunc(HleArgs *args) {
     return 0;
 }
 
+uint32_t sceGxmMapUsseMemory(HleArgs *args) {
+    *(uint32_t *)(uintptr_t)args->r2 = args->r0;
+    return 0;
+}

@@ -39,11 +39,12 @@ NidBase niddata[] = {
     {0xF737E369, "sceIoRename", hle_unimplemented},
     {0xFA26BC62, "sceClibPrintf", hle_unimplemented}, 
     {0x1A372EC8, "sceKernelUnlockMutex", sceKernelUnlockMutex},
+    {0x120AFC8C, "sceKernelUnlockLwMutex2", sceKernelUnlockLwMutex2},
     
     {0x1A372EC8, "_sceKernelCancelMutex", hle_unimplemented},
     {0x1D17DECF, "sceKernelExitDeleteThread", hle_unimplemented},
     {0x9DCB4B7A, "sceKernelGetProcessIdForKernel", hle_unimplemented},
-    {0xBACA6891, "_sceKernelGetThreadTLSAddr", hle_unimplemented},
+    {0xBACA6891, "_sceKernelGetThreadTLSAddr", _sceKernelGetThreadTLSAddr},
     {0xCB78710D, "sceKernelDeleteMutex", sceKernelDeleteMutex},
     {0xE78BCCF7, "sceKernelDeleteMsgPipe", hle_unimplemented}, 
     
@@ -56,6 +57,8 @@ NidBase niddata[] = {
     {0xE3DD8CD9, "sceNetSend", hle_unimplemented},
 
     {0x8DE6FEB7, "sceRtcGetTime_t", sceRtcGetTime_t},
+    {0x23F79274, "sceRtcGetCurrentTick", sceRtcGetCurrentTick},
+    {0x811313B3, "sceRtcGetTickResolution", sceRtcGetTickResolution},
 
     {0x0C8A38E1, "sceKernelExitThread", hle_unimplemented}, 
 
@@ -81,8 +84,8 @@ NidBase niddata[] = {
     {0x828C68E8, "sceGxmUnmapMemory", hle_unimplemented},
     {0xB627DE66, "sceGxmTerminate", hle_unimplemented},
     {0xC61E34FC, "sceGxmMapMemory", sceGxmMapMemory},
-    {0x008402C6, "sceGxmMapFragmentUsseMemory", hle_unimplemented},
-    {0x05032658, "sceGxmShaderPatcherCreate", hle_unimplemented},
+    {0x008402C6, "sceGxmMapFragmentUsseMemory", sceGxmMapUsseMemory},
+    {0x05032658, "sceGxmShaderPatcherCreate", sceGxmShaderPatcherCreate},
     {0x0733D8AE, "sceGxmFinish", hle_unimplemented},
     {0x099134F5, "sceGxmUnmapVertexUsseMemory", hle_unimplemented},
     {0x0B94C50A, "sceGxmDestroyRenderTarget", hle_unimplemented},
@@ -107,7 +110,7 @@ NidBase niddata[] = {
     {0xEAA5B100, "sceGxmShaderPatcherDestroy", hle_unimplemented},
     {0xEDDC5FB2, "sceGxmDestroyContext", hle_unimplemented},
     {0xF103AF8A, "sceGxmShaderPatcherUnregisterProgram", hle_unimplemented},
-    {0xFA437510, "sceGxmMapVertexUsseMemory", hle_unimplemented},
+    {0xFA437510, "sceGxmMapVertexUsseMemory", sceGxmMapUsseMemory},
     {0x97118913, "sceGxmReserveVertexDefaultUniformBuffer", sceGxmReserveVertexDefaultUniformBuffer},
     {0x14BD831F, "sceGxmSetFrontDepthFunc", sceGxmSetFrontDepthFunc},
     {0x4811AECB, "sceGxmTextureInitLinear", sceGxmTextureInitLinear},
@@ -115,7 +118,8 @@ NidBase niddata[] = {
     {0x8FA6FE44, "sceGxmSetFrontStencilRef", sceGxmSetFrontStencilRef},
     {0xB8645A9A, "sceGxmSetFrontStencilFunc", sceGxmSetFrontStencilFunc},
     {0xF32CBF34, "sceGxmSetFrontDepthWriteEnable", sceGxmSetFrontDepthWriteEnable},
-    
+    {0x5341BD46, "sceGxmTextureGetData", sceGxmTextureGetData},
+    {0xED8B6C69, "sceGxmProgramCheck", sceGxmProgramCheck},
     //sceCtrl
     {0xA497B150, "sceCtrlSetSamplingMode", hle_unimplemented},
     {0xA9C3CED6, "sceCtrlPeekBufferPositive", hle_unimplemented},

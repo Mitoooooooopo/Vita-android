@@ -197,7 +197,9 @@ static void *sdl_main_loop(void *arg) {
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_QUIT) g_should_exit = 1;
-        }
+        } 
+
+        glBindFramebuffer(GL_FRAMEBUFFER, 0); 
 
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);

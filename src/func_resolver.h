@@ -33,6 +33,10 @@ uint32_t sceIoWrite(HleArgs *args);
 uint32_t sceIoClose(HleArgs *args);
 
 uint32_t sceRtcGetTime_t(HleArgs *args);
+uint32_t sceRtcGetTickResolution(HleArgs *args);
+uint32_t sceRtcGetCurrentTick(HleArgs *args);
+uint32_t sceKernelLibcGettimeofday(HleArgs *args);
+
 
 uint32_t sceClibMemset(HleArgs *args);
 uint32_t sceClibMemmove(HleArgs *args);
@@ -46,6 +50,8 @@ uint32_t sceKernelCreateMutex(HleArgs *args);
 uint32_t sceKernelLockMutex(HleArgs *args);
 uint32_t sceKernelUnlockMutex(HleArgs *args);
 uint32_t sceKernelDeleteMutex(HleArgs *args);
+uint32_t _sceKernelGetThreadTLSAddr(HleArgs *args);
+uint32_t sceKernelUnlockLwMutex2(HleArgs *args);
 
 uint32_t sceKernelCreateThread(HleArgs *args);
 uint32_t sceKernelStartThread(HleArgs *args);
@@ -96,6 +102,10 @@ uint32_t sceGxmSetFrontDepthWriteEnable(HleArgs *args);
 uint32_t sceGxmSetFrontStencilRef(HleArgs *args);
 uint32_t sceGxmSetFrontStencilFunc(HleArgs *args);
 uint32_t sceGxmMapMemory(HleArgs *args);
+uint32_t sceGxmTextureGetData(HleArgs *args);
+uint32_t sceGxmMapUsseMemory(HleArgs *args);
+uint32_t sceGxmShaderPatcherCreate(HleArgs *args);
+uint32_t sceGxmProgramCheck(HleArgs *args);
 
 extern NidBase niddata[];
 extern const int niddata_count;

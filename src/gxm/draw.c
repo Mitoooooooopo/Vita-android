@@ -42,6 +42,24 @@ typedef struct {
     const void *indices;
 } DrawJob;
 
+static void dump_tex(const HleTexture *t) {
+    char name[48];
+    snprintf(name, sizeof(name), "tex_%08X.pam", t->data);
+    FILE *f = fopen(name, "wb");
+    if (!f) return;
+    fprintf(f, "P7\nWIDTH %u\nHEIGHT %u\nDEPTH 4\nMAXVAL 255\n"
+               "TUPLTYPE RGB_ALPHA\nENDHDR\n", t->width, t->height);
+    const uint16_t *src = (const uint16_t *)(uintptr_t)t->data;
+    uint32_t pitch = (t->width + 7) & ~7;
+    for (uint32_t y = 0; y < t->height; y++)
+        for (uint32_t x = 0; x < t->width; x++) {
+            uint16_t p = src[y * pitch + x];
+            for (int k = 0; k < 4; k++)
+                fputc(((p >> (k * 4)) & 0xF) * 17, f);
+        }
+    fclose(f);
+}
+
 static void do_draw(void *p) {
     scene_bind();
     DrawJob *d = p;
@@ -98,10 +116,19 @@ static void do_draw(void *p) {
                               gxm_attr_format_to_gl_type(a->format),
                               gxm_attr_format_is_normalized(a->format),
                               stride, (const void *)(uintptr_t)a->offset);
-        glEnableVertexAttribArray(loc);
-        
-    }
+        glEnableVertexAttribArray(loc);        
+    } 
 
+    if (d->count == 4110) {
+        const uint8_t *b = (const uint8_t *)(uintptr_t)d->ctx->vertex_stream_data[0];
+        for (int i = 0; i < 6; i++) {
+            uint32_t v = ((const uint16_t *)d->indices)[i];
+            const float *f = (const float *)(b + v * 32);
+            printf("[Q] pos=%.0f,%.0f uv=%.3f,%.3f angle=%.2f trans=%.0f,%.0f\n",
+                   f[0], f[1], f[2], f[3], f[5], f[6], f[7]);
+        }
+    }
+    
     static GLuint ssbo, frag_ubo;
     if (!ssbo) { glGenBuffers(1, &ssbo); glGenBuffers(1, &frag_ubo); }
     
@@ -131,20 +158,34 @@ static void do_draw(void *p) {
     if (d->ctx->fragment_textures[0]) {
         const HleTexture *t =
             (const HleTexture *)(uintptr_t)d->ctx->fragment_textures[0];
-    
+         
         static GLuint tex;
         if (!tex) glGenTextures(1, &tex);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, tex);
     
-        if (t->format != 0x0C000000) // U8U8U8U8_ABGR
-            printf("[HLE] unhandled texture format 0x%08X\n", t->format);
-    
-        glPixelStorei(GL_UNPACK_ROW_LENGTH, (t->width + 7) & ~7);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, t->width, t->height, 0,
-                     GL_RGBA, GL_UNSIGNED_BYTE, (const void *)(uintptr_t)t->data);
-        glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-    
+        uint32_t pitch = (t->width + 7) & ~7;
+
+        if (t->format == 0x02000000) {
+            glPixelStorei(GL_UNPACK_ROW_LENGTH, pitch);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA4, t->width, t->height, 0,
+                         GL_RGBA, GL_UNSIGNED_SHORT_4_4_4_4,
+                         (const void *)(uintptr_t)t->data);
+            glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_R, GL_ALPHA);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_G, GL_BLUE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_B, GL_GREEN);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_A, GL_RED);
+        }
+        else if (t->format == 0x0C000000) {
+             glPixelStorei(GL_UNPACK_ROW_LENGTH, pitch);
+             glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, t->width, t->height, 0,
+                             GL_RGBA, GL_UNSIGNED_BYTE, (const void *)(uintptr_t)t->data);
+             glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        }
+        else {
+             printf("[HLE] unhandled texture format 0x%08X\n", t->format);
+        }    
         // the default min filter needs mipmaps, so without this it samples black
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -167,13 +208,23 @@ static void do_draw(void *p) {
     uint8_t m = fp->blend_info.colorMask; // A=1, R=2, G=4, B=8
     glColorMask(!!(m & 2), !!(m & 4), !!(m & 8), !!(m & 1));
     
+    //glDisable(GL_STENCIL_TEST);   // temporary
+    //glDisable(GL_DEPTH_TEST);     // temporary
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    uint32_t v0 = d->index_type == 0 ? ((const uint16_t *)d->indices)[0]
+                                     : ((const uint32_t *)d->indices)[0];
+    const uint8_t *col = (const uint8_t *)(uintptr_t)
+        d->ctx->vertex_stream_data[0] + v0 * 32 + 16;
+                           
     glDrawElements(mode, d->count,
                    d->index_type == 0 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_INT,
                    d->indices);
     
     GLenum err = glGetError();
     if (err) printf("[HLE] draw GL error 0x%X\n", err);
-
+    
     for (uint32_t i = 0; i < d->vp->attribute_count; i++)
         glDisableVertexAttribArray(d->vp->attributes[i].regIndex / 4);
     glBindBuffer(GL_ARRAY_BUFFER, 0);

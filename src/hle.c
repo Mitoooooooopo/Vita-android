@@ -3,12 +3,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
-
-#define TLS_BUFFER_SIZE 0x1000
-static uint8_t tls_buffer[TLS_BUFFER_SIZE];
+//#define TLS_BUFFER_SIZE 0x1000
+//static uint8_t tls_buffer[TLS_BUFFER_SIZE];
 
 #include <time.h>
-#include <stdint.h>
+#include <sys/time.h>
 
 typedef struct {
     uint16_t year;
@@ -61,15 +60,6 @@ uint32_t sceClibMemmove(HleArgs *args) {
     return args->r0;
 }
 
-uint32_t sceKernelGetThreadId(HleArgs *args) {
-    return 1; // fixed "main thread" ID, fine for single-threaded guest
-}
-
-uint32_t sceKernelGetTLSAddr(HleArgs *args) {
-    uint32_t key = args->r0;
-    printf("[HLE] GetTLSAddr: key=0x%X -> %p\n", key, (void*)tls_buffer);
-    return (uint32_t)(uintptr_t)tls_buffer;
-}
 
 uint32_t sceKernelExitProcess(HleArgs *args) {
     printf("[HLE] sceKernelExitProcess(code=%u)\n", args->r0);
@@ -82,6 +72,32 @@ uint32_t sceClibMemcpy(HleArgs *args) {
             (const void *)(uintptr_t)args->r1,
             args->r2);
     return args->r0;
+}
+
+
+
+static uint64_t now_us(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
+}
+
+uint32_t sceKernelLibcGettimeofday(HleArgs *args) {   // 0x4B879059
+    struct timeval tv;
+    gettimeofday(&tv, NULL);
+    uint32_t *out = (uint32_t *)(uintptr_t)args->r0;
+    if (out) { out[0] = tv.tv_sec; out[1] = tv.tv_usec; }
+    return 0;
+}
+
+uint32_t sceRtcGetCurrentTick(HleArgs *args) {        // 0x23F79274
+    uint64_t *out = (uint64_t *)(uintptr_t)args->r0;
+    if (out) *out = now_us();
+    return 0;
+}
+
+uint32_t sceRtcGetTickResolution(HleArgs *args) {     // 0x811313B3
+    return 1000000;
 }
 
 uint32_t hle_unimplemented(HleArgs *args) {

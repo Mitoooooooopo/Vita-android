@@ -19,6 +19,7 @@ typedef struct {
 } CachedShader;
 static CachedShader g_shader_cache[MAX_CACHED_SHADERS];
 static int g_shader_cache_count = 0;
+static uint8_t fake_patcher[64];
 
 static const char *compile_and_cache_shader(uint32_t program_ptr, const SceGxmProgram *prog) {
     for (int i = 0; i < g_shader_cache_count; i++) {
@@ -75,6 +76,14 @@ static const char *get_cached_shader_glsl(uint32_t program_ptr) {
     return NULL;
 }
 
+uint32_t sceGxmShaderPatcherCreate(HleArgs *args) {
+    uint32_t *out = (uint32_t *)(uintptr_t)args->r1;
+    if (!out) return 0x805B0004;
+    *out = (uint32_t)(uintptr_t)fake_patcher;
+    printf("[HLE] sceGxmShaderPatcherCreate: patcher=%p\n", (void *)fake_patcher);
+    return 0;
+}
+
 uint32_t sceGxmShaderPatcherRegisterProgram(HleArgs *args) {
     uint32_t patcher_ptr = args->r0;
     uint32_t program_ptr = args->r1;
@@ -101,6 +110,10 @@ uint32_t sceGxmShaderPatcherRegisterProgram(HleArgs *args) {
     return 0;
 }
 
+uint32_t sceGxmProgramCheck(HleArgs *args) {
+    printf("[HLE] sceGxmProgramCheck: program=0x%08X\n", args->r0);
+    return 0;
+}
 
 uint32_t sceGxmShaderPatcherGetProgramFromId(HleArgs *args) {
     uint32_t program_id = args->r0;
@@ -260,9 +273,9 @@ typedef struct {
 
 static void do_link(void *p) {
     LinkJob *j = p;
-    GLuint vs = compile_gl_shader(GL_VERTEX_SHADER, j->vs_src);
+    GLuint vs = compile_gl_shader(GL_VERTEX_SHADER, j->vs_src);    
     GLuint fs = compile_gl_shader(GL_FRAGMENT_SHADER, j->fs_src);
-
+    
     if (vs && fs) {
         GLuint prog = glCreateProgram();
         glAttachShader(prog, vs);

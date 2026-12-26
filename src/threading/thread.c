@@ -3,8 +3,11 @@
 #include <unistd.h>
 #include <string.h>
 
+static uint32_t main_tls[0x100];
+static __thread ThreadEntry *self;
+//typedef uint32_t (*GuestThreadFunc)(uint32_t arg);
 
-typedef uint32_t (*GuestThreadFunc)(uint32_t arg);
+typedef uint32_t (*GuestThreadFunc)(uint32_t size, uint32_t argp);
 
 static void *thread_trampoline(void *arg) {
     ThreadEntry *t = (ThreadEntry *)arg;
@@ -12,9 +15,11 @@ static void *thread_trampoline(void *arg) {
     printf("[HLE] thread '%s' (uid=%d) starting at 0x%X\n",
            t->name, t->uid, t->entry_addr);
 
+    self = t;
     GuestThreadFunc guest_func = (GuestThreadFunc)(uintptr_t)t->entry_addr;
-    uint32_t ret = guest_func(t->arg_addr); // call guest code ON this host thread
-
+    //uint32_t ret = guest_func(t->arg_addr); // call guest code ON this host thread
+    uint32_t ret = guest_func(t->arg_size, t->arg_addr);
+    
     t->exit_status = (int)ret;
     printf("[HLE] thread '%s' (uid=%d) returned %d\n",
            t->name, t->uid, t->exit_status);
@@ -39,6 +44,7 @@ uint32_t sceKernelCreateThread(HleArgs *args) {
     ThreadEntry *t = NULL;
     int uid = -1;
 
+    
     for (int i = 0; i < MAX_THREADS; i++) {
         if (!g_threads[i].in_use) {
             t = &g_threads[i];
@@ -72,7 +78,8 @@ uint32_t sceKernelStartThread(HleArgs *args) {
         printf("[HLE] StartThread: unknown uid=%u\n", uid);
         return (uint32_t)-1;
     }
-
+    t->arg_size = args->r1;
+    t->arg_addr = args->r2;
     t->arg_addr = arg_addr;
 
     int ret = pthread_create(&t->host_thread, NULL, thread_trampoline, t);
@@ -89,4 +96,22 @@ uint32_t sceKernelDelayThread(HleArgs *args) {
     uint32_t microseconds = args->r0;
     usleep(microseconds);
     return 0;
+}
+
+
+uint32_t sceKernelGetThreadId(HleArgs *args) {
+    return self ? self->uid : 1;
+}
+
+uint32_t sceKernelGetTLSAddr(HleArgs *args) {
+    uint32_t *tls = self ? self->tls : main_tls;
+    return (uintptr_t)&tls[args->r0 & 0xFF];
+}
+
+uint32_t _sceKernelGetThreadTLSAddr(HleArgs *args) {   // r0=thid, r1=key
+    ThreadEntry *t = find_thread(args->r0);
+    uint32_t *tls = (args->r0 == 0) ? (self ? self->tls : main_tls)
+                  : (args->r0 == 1) ? main_tls
+                  : t ? t->tls : NULL;
+    return tls ? (uintptr_t)&tls[args->r1 & 0xFF] : 0;
 }

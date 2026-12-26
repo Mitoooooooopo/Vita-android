@@ -120,3 +120,11 @@ uint32_t sceKernelDeleteMutex(HleArgs *args) {
     m->in_use = 0;
     return 0;
 }
+
+uint32_t sceKernelUnlockLwMutex2(HleArgs *args) {
+    MutexEntry *m = find_mutex((void *)(uintptr_t)args->r0);
+    if (!m) return -1;
+    for (uint32_t i = 0; i < args->r1; i++)
+        pthread_mutex_unlock(&m->real_mutex);
+    return 0;
+}
