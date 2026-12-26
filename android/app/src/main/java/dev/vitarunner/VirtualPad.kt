@@ -20,9 +20,11 @@ class VirtualPad(context: Context) : View(context) {
         btns = listOf(
             Btn(0x10, "▲", dx, dy - r * 1.6f), Btn(0x40, "▼", dx, dy + r * 1.6f),
             Btn(0x80, "◀", dx - r * 1.6f, dy), Btn(0x20, "▶", dx + r * 1.6f, dy),
-            Btn(0x4000, "✕", w - r * 2.5f, dy),
-            Btn(0x8, "START", w - r * 2.5f, r * 1.5f))
-    }
+            Btn(0x4000, "✕", w - r * 3.0f, dy + r * 1.6f),
+            Btn(0x2000, "○", w - r * 1.4f, dy),
+            Btn(0x500, "L", r * 1.5f, r * 1.5f),
+            Btn(0xA00, "R", w - r * 1.5f, r * 1.5f),
+            Btn(0x8, "START", w / 2f, h - r * 1.3f))
 
     override fun onDraw(c: Canvas) {
         for (b in btns) {

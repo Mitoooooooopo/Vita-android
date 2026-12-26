@@ -41,7 +41,7 @@ NidBase niddata[] = {
     {0x1A372EC8, "sceKernelUnlockMutex", sceKernelUnlockMutex},
     {0x120AFC8C, "sceKernelUnlockLwMutex2", sceKernelUnlockLwMutex2},
     
-    {0x1A372EC8, "_sceKernelCancelMutex", hle_unimplemented},
+    {0x1B74CB89, "_sceKernelCancelMutex", hle_unimplemented},
     {0x1D17DECF, "sceKernelExitDeleteThread", hle_unimplemented},
     {0x9DCB4B7A, "sceKernelGetProcessIdForKernel", hle_unimplemented},
     {0xBACA6891, "_sceKernelGetThreadTLSAddr", _sceKernelGetThreadTLSAddr},
@@ -123,7 +123,8 @@ NidBase niddata[] = {
     //sceCtrl
     {0xA497B150, "sceCtrlSetSamplingMode", hle_unimplemented},
     {0xA9C3CED6, "sceCtrlPeekBufferPositive", sceCtrlPeekBufferPositive},
-
+    {0x67E7AB83, "sceCtrlReadBufferPositive", sceCtrlReadBufferPositive},
+    
     {0xB110C123, "sceKernelGetProcessTimeWide", hle_unimplemented},
     {0x5795E898, "sceDisplayWaitVblankStart", sceDisplayWaitVblankStart},
     {0x1B9C5D14, "sceTouchSetSamplingState", hle_unimplemented},

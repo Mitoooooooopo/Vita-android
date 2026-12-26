@@ -1,6 +1,7 @@
 #include "../func_resolver.h"
 #include <stdatomic.h>
 #include <string.h>
+#include <unistd.h>
 
 static _Atomic uint32_t g_buttons;
 static _Atomic int g_touch = -1;
@@ -42,4 +43,9 @@ uint32_t sceTouchPeek(HleArgs *args) {
         memcpy(p + 20, &y, 2);
     }
     return args->r2;
+}
+
+uint32_t sceCtrlReadBufferPositive(HleArgs *args) {   // <unistd.h>
+    usleep(16000);   // Read waits for a new frame
+    return sceCtrlPeekBufferPositive(args);
 }

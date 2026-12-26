@@ -73,6 +73,7 @@ uint32_t sceDisplayWaitVblankStart(HleArgs *args);
 
 uint32_t sceCtrlPeekBufferPositive(HleArgs *args);
 uint32_t sceTouchPeek(HleArgs *args);
+uint32_t sceCtrlReadBufferPositive(HleArgs *args);
 
 // Unit: SceGxm
 
