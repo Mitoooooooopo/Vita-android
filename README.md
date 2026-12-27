@@ -16,20 +16,20 @@ https://github.com/Vita3K/Vita3K.git
 
 # How to install
 
-## grab the release version from latest releases 
+grab the release version from latest releases 
 
-## open the app click open vpk and choose your binary  
+open the app click open vpk and choose your binary  
 
-## all logs and data are stored in apps internal directory
+all logs and data are stored in apps internal directory
 
 
 ## Requirements
 
-# android 8.0+
+android 8.0+
 
-# Open Gl ES 3.2 support
+Open Gl ES 3.2 support
 
-# 32 bit mode some new android have dropped 32bit support it wont work without 32bit support
+32 bit mode some new android have dropped 32bit support it wont work without 32bit support
 
-# Max Vertex shader storage blocks and max fragement shader storage blocks should be atleast 1 or above
+Max Vertex shader storage blocks and max fragement shader storage blocks should be atleast 1 or above
 
