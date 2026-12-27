@@ -7,7 +7,7 @@ Not all games work compatiblity is very limited for now only 2 texture formats a
 
 it loads the vitas velf/decrypted self to androids memory and patch vita os function calls stub address using a asm trampoline to point at our  HLE implementaion
 
-it uses vita3k shader compiler component to translate gxm shaders to glsl this project wouldnt be managble without that consider supporting and donating to vita3k project
+it uses vita3k shader compiler component to translate gxm shaders to glsl
 
 https://github.com/Vita3K/Vita3K.git
 
@@ -33,3 +33,18 @@ Open Gl ES 3.2 support
 
 Max Vertex shader storage blocks and max fragement shader storage blocks should be atleast 1 or above
 
+
+
+# # Thanks
+
+this project uses vita3ks shader compiler component and portions of the project is build by looking at vita3k implementaion
+consider supporting and donating to vita3k
+https://vita3k.org/#donate
+
+Thanks to Vita hombrew community and VitaSDK
+
+# # Notice
+
+PlayStation Vita is a trademark of Sony Interactive Entertainment.
+
+project is not affiliated with sony its a fan project
