@@ -25,6 +25,7 @@ add_library(vitacore SHARED
 target_include_directories(vitacore PRIVATE
     ${CMAKE_BINARY_DIR}/inc ${REPO}/android/SDL/include)
 target_compile_definitions(vitacore PRIVATE _GNU_SOURCE VITA_APP)
+target_compile_definitions(vitacore PRIVATE $<$<CONFIG:Debug>:HLE_TRACE>)
 target_compile_options(vitacore PRIVATE -include ${S}/log.h)
 set_target_properties(vitacore PROPERTIES LINKER_LANGUAGE CXX)
 

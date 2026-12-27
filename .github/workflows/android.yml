@@ -12,9 +12,20 @@ jobs:
         with: { gradle-version: '8.7' }
       - name: Fetch SDL2
         run: git clone --depth 1 --branch release-2.30.9 https://github.com/libsdl-org/SDL android/SDL
+      - name: Decode keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/vitarunner.jks"
       - name: Build
-        run: gradle -p android assembleDebug
+        env:
+          KS_FILE: ${{ runner.temp }}/vitarunner.jks
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: gradle -p android assembleDebug assembleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: apk
+          name: apk-debug
           path: android/app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-release
+          path: android/app/build/outputs/apk/release/*.apk

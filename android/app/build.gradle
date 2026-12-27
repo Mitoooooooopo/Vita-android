@@ -16,17 +16,35 @@ android {
         externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_shared', '-DANDROID_ARM_MODE=arm' } }
     }
     signingConfigs {
-        // commit android/debug.keystore so new APKs install over old ones
-        debug {
-            def ks = rootProject.file('debug.keystore')
-            if (ks.exists()) {
-                storeFile ks
-                storePassword 'android'
-                keyAlias 'androiddebugkey'
-                keyPassword 'android'
+            // commit android/debug.keystore so new APKs install over old ones
+            debug {
+                def ks = rootProject.file('debug.keystore')
+                if (ks.exists()) {
+                    storeFile ks
+                    storePassword 'android'
+                    keyAlias 'androiddebugkey'
+                    keyPassword 'android'
+                }
+            }
+            release {
+                def path = System.getenv('KS_FILE') ?:
+                        "${System.getProperty('user.home')}/keys/vitarunner.jks"
+                storeFile file(path)
+                storePassword System.getenv('KS_PASS')
+                keyAlias 'vita'
+                keyPassword System.getenv('KS_PASS')
             }
         }
-    }
+        buildTypes {
+            debug {
+                applicationIdSuffix '.debug'
+            }
+            release {
+                signingConfig signingConfigs.release
+                minifyEnabled false
+            }
+        }
+        
     externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt'; version '3.22.1' } }
     sourceSets { main { java.srcDirs += '../SDL/android-project/app/src/main/java' } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
