@@ -3,7 +3,7 @@ CC     := clang
 
 .DEFAULT_GOAL := all
 
-CFLAGS  := $(shell pkg-config --cflags sdl2 glesv2 egl) -include src/log.h
+CFLAGS  := $(shell pkg-config --cflags sdl2 glesv2 egl) -include src/log.h -DHLE_TRACE
 LDFLAGS := $(shell pkg-config --libs sdl2 glesv2 egl) -lm -lz
 
 SHADER_DIR := third_party/vita3k-shader

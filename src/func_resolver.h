@@ -128,6 +128,11 @@ uint32_t sceGxmTextureGetHeight(HleArgs *args);
 uint32_t sceGxmTextureGetFormat(HleArgs *args);
 uint32_t sceGxmTextureSetMinFilter(HleArgs *args);
 uint32_t sceGxmTextureSetMagFilter(HleArgs *args);
+uint32_t sceGxmTextureGetPalette(HleArgs *args);
+uint32_t sceGxmTextureGetMinFilter(HleArgs *args);
+uint32_t sceGxmTextureGetMagFilter(HleArgs *args);
+uint32_t sceGxmSetRegionClip(HleArgs *args);
+uint32_t sceGxmTextureSetPalette(HleArgs *args);
 
 
 extern NidBase niddata[];

@@ -127,6 +127,12 @@ NidBase niddata[] = {
     {0xF32CBF34, "sceGxmSetFrontDepthWriteEnable", sceGxmSetFrontDepthWriteEnable},
     {0x5341BD46, "sceGxmTextureGetData", sceGxmTextureGetData},
     {0xED8B6C69, "sceGxmProgramCheck", sceGxmProgramCheck},
+    {0x0D189C30, "sceGxmTextureGetPalette", sceGxmTextureGetPalette},
+    {0x920666C6, "sceGxmTextureGetMinFilter", sceGxmTextureGetMinFilter},
+    {0xAE7FBB51, "sceGxmTextureGetMagFilter", sceGxmTextureGetMagFilter},
+    {0x70C86868, "sceGxmSetRegionClip", sceGxmSetRegionClip},
+    {0xDD6AABFA, "sceGxmTextureSetPalette", sceGxmTextureSetPalette},
+
     
     //sceCtrl
     {0xA497B150, "sceCtrlSetSamplingMode", hle_unimplemented},

@@ -34,6 +34,27 @@ static GLboolean gxm_attr_format_is_normalized(uint8_t format) {
     }
 }
 
+static struct { uint32_t mode, x0, y0, x1, y1; } g_clip;
+
+uint32_t sceGxmSetRegionClip(HleArgs *args) {
+    g_clip.mode = args->r1;
+    g_clip.x0 = args->r2;   g_clip.y0 = args->r3;
+    g_clip.x1 = args->sp0;  g_clip.y1 = args->sp1;
+    return 0;
+}
+
+void apply_region_clip(int target_h) {
+    if (g_clip.mode == 0) {   // NONE
+        glDisable(GL_SCISSOR_TEST);
+        return;
+    }
+    int x0 = g_clip.x0 & ~31u, y0 = g_clip.y0 & ~31u;
+    int x1 = (g_clip.x1 | 31u) + 1, y1 = (g_clip.y1 | 31u) + 1;
+    if (y1 > target_h) y1 = target_h;
+    glEnable(GL_SCISSOR_TEST);
+    glScissor(x0, target_h - y1, x1 > x0 ? x1 - x0 : 0, y1 > y0 ? y1 - y0 : 0);
+}
+
 typedef struct {
     SceGxmContext *ctx;
     SceGxmVertexProgram *vp;
@@ -118,16 +139,6 @@ static void do_draw(void *p) {
                               stride, (const void *)(uintptr_t)a->offset);
         glEnableVertexAttribArray(loc);        
     } 
-
-    if (d->count == 4110) {
-        const uint8_t *b = (const uint8_t *)(uintptr_t)d->ctx->vertex_stream_data[0];
-        for (int i = 0; i < 6; i++) {
-            uint32_t v = ((const uint16_t *)d->indices)[i];
-            const float *f = (const float *)(b + v * 32);
-            printf("[Q] pos=%.0f,%.0f uv=%.3f,%.3f angle=%.2f trans=%.0f,%.0f\n",
-                   f[0], f[1], f[2], f[3], f[5], f[6], f[7]);
-        }
-    }
     
     static GLuint ssbo, frag_ubo;
     if (!ssbo) { glGenBuffers(1, &ssbo); glGenBuffers(1, &frag_ubo); }
@@ -155,44 +166,9 @@ static void do_draw(void *p) {
     };
     glDepthFunc(funcs[(d->ctx->front_depth_func >> 22) & 7]);
 
-    if (d->ctx->fragment_textures[0]) {
-        const HleTexture *t =
-            (const HleTexture *)(uintptr_t)d->ctx->fragment_textures[0];
-         
-        static GLuint tex;
-        if (!tex) glGenTextures(1, &tex);
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, tex);
-    
-        uint32_t pitch = (t->width + 7) & ~7;
-
-        if (t->format == 0x02000000) {
-            glPixelStorei(GL_UNPACK_ROW_LENGTH, pitch);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA4, t->width, t->height, 0,
-                         GL_RGBA, GL_UNSIGNED_SHORT_4_4_4_4,
-                         (const void *)(uintptr_t)t->data);
-            glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_R, GL_ALPHA);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_G, GL_BLUE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_B, GL_GREEN);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_A, GL_RED);
-        }
-        else if (t->format == 0x0C000000) {
-             glPixelStorei(GL_UNPACK_ROW_LENGTH, pitch);
-             glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, t->width, t->height, 0,
-                             GL_RGBA, GL_UNSIGNED_BYTE, (const void *)(uintptr_t)t->data);
-             glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-        }
-        else {
-             printf("[HLE] unhandled texture format 0x%08X\n", t->format);
-        }    
-        // the default min filter needs mipmaps, so without this it samples black
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
-                        (t->flags & 1) ? GL_LINEAR : GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER,
-                        (t->flags & 2) ? GL_LINEAR : GL_NEAREST);
-            
-    }
+    if (d->ctx->fragment_textures[0])
+        bind_texture_cached((const HleTexture *)(uintptr_t)
+                            d->ctx->fragment_textures[0]);
 
     static const GLenum cmp[8] = { GL_NEVER, GL_LESS, GL_EQUAL, GL_LEQUAL,
         GL_GREATER, GL_NOTEQUAL, GL_GEQUAL, GL_ALWAYS };
@@ -216,11 +192,8 @@ static void do_draw(void *p) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    uint32_t v0 = d->index_type == 0 ? ((const uint16_t *)d->indices)[0]
-                                     : ((const uint32_t *)d->indices)[0];
-    const uint8_t *col = (const uint8_t *)(uintptr_t)
-        d->ctx->vertex_stream_data[0] + v0 * 32 + 16;
-                           
+    const int target_h = 544;   
+    apply_region_clip(target_h);
     glDrawElements(mode, d->count,
                    d->index_type == 0 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_INT,
                    d->indices);
@@ -232,6 +205,7 @@ static void do_draw(void *p) {
         glDisableVertexAttribArray(d->vp->attributes[i].regIndex / 4);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glDeleteBuffers(MAX_VERTEX_STREAMS, vbos);
+    glDisable(GL_SCISSOR_TEST);
 }
 
 uint32_t sceGxmDraw(HleArgs *args) {
