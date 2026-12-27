@@ -16,6 +16,13 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/vitarunner.jks"
+
+      - name: Check keystore
+        env:
+           KS_PASS: ${{ secrets.KS_PASS }}
+        run: |
+           sha256sum "$RUNNER_TEMP/vitarunner.jks"
+           keytool -list -keystore "$RUNNER_TEMP/vitarunner.jks" -storepass "$KS_PASS"
       - name: Build
         env:
           KS_FILE: ${{ runner.temp }}/vitarunner.jks
