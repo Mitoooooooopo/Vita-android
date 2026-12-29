@@ -8,6 +8,7 @@
 #include "vitaelf.h"
 #include "func_resolver.h"
 #include "global.h"
+#include "io/io.h"
 #include "display/display.h"
 #include "vpk/resolve_input.h"   // new include, add near your other includes
 
@@ -85,12 +86,14 @@ void sigill_handler(int sig, siginfo_t *info, void *ucontext_raw) {
            (unsigned)uc->uc_mcontext.arm_ip);
     exit(1);
 }
-void patch_stubs(ResolvedStub *out, int count) {
-    for (int i = 0; i < count; i++) {
+void patch_stubs(ResolvedStub *out, int first, int count) {
+    for (int i = first; i < first + count; i++) {
         uint32_t *patch = (uint32_t *)out[i].stub_addr;
         patch[0] = 0xE59FC000;              // ldr r12, [pc]
         patch[1] = 0xE12FFF1C;              // bx r12
         patch[2] = (uint32_t)wrappers[i] & ~1u;  // literal: wrapper address, ARM (no thumb bit)
+       __builtin___clear_cache((char *)patch, (char *)(patch + 3));
+           
     }
 }
 
@@ -114,6 +117,43 @@ static void *guest_to_host(LoadedImage *img, uint32_t va)
         return NULL;
 
     return (uint8_t *)img->base + offset;
+}
+
+static struct { uint32_t lib, nid; uint32_t *stub; } pending[128];
+static int pending_count;
+static struct { uint32_t lib, nid, addr; } exports[512];
+static int export_count;
+static uint32_t next_base = 0x82000000;
+static uint32_t next_uid = 0x10001;
+
+static void write_stub(uint32_t *s, uint32_t target) {
+    s[0] = 0xE59FC000;  // ldr r12, [pc]
+    s[1] = 0xE12FFF1C;  // bx r12
+    s[2] = target;
+    __builtin___clear_cache((char *)s, (char *)(s + 3));
+}
+
+static int link_from_exports(uint32_t lib, uint32_t nid, uint32_t *stub) {
+    for (int i = 0; i < export_count; i++)
+        if (exports[i].lib == lib && exports[i].nid == nid) {
+            write_stub(stub, exports[i].addr);
+            return 1;
+        }
+    return 0;
+}
+
+static uint32_t unknown_import(uint32_t nid) {
+    printf("[MISSING] NID 0x%08X\n", nid);
+    return 0;
+}
+
+static void write_trap(uint32_t *s, uint32_t nid) {
+    uint32_t lo = nid & 0xFFFF, hi = nid >> 16;
+    s[0] = 0xE3000000 | ((lo >> 12) << 16) | (lo & 0xFFF); // movw r0
+    s[1] = 0xE3400000 | ((hi >> 12) << 16) | (hi & 0xFFF); // movt r0
+    s[2] = 0xE51FF004;                                     // ldr pc,[pc,#-4]
+    s[3] = (uint32_t)(uintptr_t)unknown_import;
+    __builtin___clear_cache((char *)s, (char *)(s + 4));
 }
 
 int fresolver(SceModuleInfo *sceinfo, LoadedImage *img, ResolvedStub *out, int max_out) {
@@ -183,10 +223,7 @@ int fresolver(SceModuleInfo *sceinfo, LoadedImage *img, ResolvedStub *out, int m
 
 	    TRACE("[RESOLVER] entry %d: size=0x%X nid=0x%08X funcs=%u (cursor=%p)\n",
 	               entry_index, entry.size, entry.library_nid, entry.num_syms_funcs, cursor);
-	    
-
-	    
-	    
+	   
 
 	    DBG_PRINT("\nImport Entry %d\n", entry_index);
         DBG_PRINT("Size:             0x%X\n", entry.size);
@@ -255,8 +292,18 @@ int fresolver(SceModuleInfo *sceinfo, LoadedImage *img, ResolvedStub *out, int m
 	        }
 	        
 	        if (!found) {
+                write_trap((uint32_t *)(uintptr_t)stub_vaddr, nid);
 	            printf("[RESOLVER] WARNING: no handler registered for NID 0x%08X (stub=0x%08X)\n",
 	                   nid, stub_vaddr);
+
+	            if (!link_from_exports(entry.library_nid, nid,
+	                                   (uint32_t *)(uintptr_t)stub_vaddr) 
+	                && pending_count < 128) {
+	                pending[pending_count].lib  = entry.library_nid;
+	                pending[pending_count].nid  = nid;
+	                pending[pending_count].stub = (uint32_t *)(uintptr_t)stub_vaddr;
+	                pending_count++;
+	            }
 	            // intentionally not touching out[] or count here —
 	            // wrappers[] in patch_stubs is positionally coupled to out[],
 	            // so leave an unmatched NID's stub unpatched rather than shift anything.
@@ -269,7 +316,7 @@ int fresolver(SceModuleInfo *sceinfo, LoadedImage *img, ResolvedStub *out, int m
 
 }
 
-LoadedImage loader(Elf32_Ehdr e, int phnum,  FILE *elf) {
+LoadedImage loader(Elf32_Ehdr e, int phnum,  FILE *elf, uint32_t want_base) {
     Elf32_Phdr *phdrs = malloc(sizeof(Elf32_Phdr) * e.e_phnum);
     
     fseek(elf, e.e_phoff, SEEK_SET);
@@ -298,7 +345,7 @@ LoadedImage loader(Elf32_Ehdr e, int phnum,  FILE *elf) {
     size_t span = highest_vaddr - lowest_vaddr;
 
     void *base = mmap(
-    	(void *)lowest_vaddr,
+    	(void *)(want_base ? want_base : lowest_vaddr),
     	span,
     	PROT_READ | PROT_WRITE,
     	MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE,
@@ -404,6 +451,95 @@ LoadedImage loader(Elf32_Ehdr e, int phnum,  FILE *elf) {
     return img;
     		
 } 
+
+
+typedef struct {
+    uint8_t size, aux; uint16_t version, flags, num_funcs;
+    uint32_t num_vars, num_tls, lib_nid, lib_name, nid_table, entry_table;
+} Export;
+
+static void link_exports(uint8_t *p, uint8_t *end) {
+    while (p < end) {
+        Export *x = (Export *)p;
+        if (!x->size) break;
+
+        uint32_t *nids = (uint32_t *)(uintptr_t)x->nid_table;
+        uint32_t *funcs = (uint32_t *)(uintptr_t)x->entry_table;
+
+        for (int i = 0; i < x->num_funcs; i++) {
+            if (export_count < 512) {
+                exports[export_count].lib = x->lib_nid;
+                exports[export_count].nid = nids[i];
+                exports[export_count].addr = funcs[i];
+                export_count++;
+            }
+
+            for (int j = 0; j < pending_count; j++) {
+                if (pending[j].lib != x->lib_nid ||
+                    pending[j].nid != nids[i])
+                    continue;
+
+                uint32_t *s = pending[j].stub;
+
+                s[0] = 0xE59FC000;
+                s[1] = 0xE12FFF1C;
+                s[2] = funcs[i];
+
+                __builtin___clear_cache((char *)s, (char *)(s + 3));
+
+                printf("[MOD] linked %08X -> %08X\n",
+                       nids[i], funcs[i]);
+            }
+        }
+
+        p += x->size;
+    }
+}
+
+uint32_t sceKernelLoadStartModule(HleArgs *args) {
+    char host[512];
+    const char *path = (const char *)(uintptr_t)args->r0;
+    if (translate_vita_path(path, host, sizeof(host))) return 0x80010002;
+
+    char *velf = resolve_to_velf_path(host);
+    FILE *f = velf ? fopen(velf, "rb") : NULL;
+    free(velf);
+    if (!f) return 0x80010002;
+
+    Elf32_Ehdr e;
+    if (fread(&e, sizeof(e), 1, f) != 1) { fclose(f); return 0x80010002; }
+    LoadedImage m = loader(e, e.e_phnum, f, next_base);
+    printf("[MOD] base=%p span=0x%X native=%08X entry=%08X phnum=%d\n",
+           m.base, (unsigned)m.span, (unsigned)m.native_base,
+           (unsigned)e.e_entry, e.e_phnum);
+    if (!m.base) return 0x80010002;   // loader already closed f
+    next_base = ((uint32_t)(uintptr_t)m.base + m.span + 0xFFFFF) & ~0xFFFFFu;
+    fclose(f);
+    mprotect(m.base, m.span, PROT_READ | PROT_WRITE | PROT_EXEC);
+
+    uint8_t *seg = NULL;
+    for (int i = 0, n = 0; i < e.e_phnum; i++)
+        if (m.phdrs[i].p_type == PT_LOAD && n++ == (int)(e.e_entry >> 30))
+            seg = (uint8_t *)m.base + (m.phdrs[i].p_vaddr - m.native_base);
+    free(m.phdrs);
+    printf("[MOD] seg=%p\n", seg);
+    if (!seg) return 0x80010002;
+    SceModuleInfo *info = (SceModuleInfo *)(seg + (e.e_entry & 0x3FFFFFFF));
+
+    link_exports((uint8_t *)m.base + info->export_top,
+                 (uint8_t *)m.base + info->export_end);
+
+    int first = g_resolved_count;
+    int n = fresolver(info, &m, g_resolved + first, WRAPPER_COUNT - first);
+    if (n < 0) return 0x80010002;
+    g_resolved_count += n;
+    patch_stubs(g_resolved, first, n);
+    
+    int (*start)(unsigned, const void *) = (void *)
+        (((uintptr_t)m.base + info->module_start) | 1);
+    start(args->r1, (const void *)(uintptr_t)args->r2);
+    return next_uid++;                  // any positive ID
+}
 
 #ifdef VITA_APP
 int run_vita(int argv, const char *filename[])
@@ -696,7 +832,7 @@ int main(int argv, const char *filename[])
  //  }
 
 
-   LoadedImage l = loader(details, details.e_phnum, elf);
+   LoadedImage l = loader(details, details.e_phnum, elf, 0);
    fclose(elf);
    elf = NULL;
    free(real_path);
@@ -712,7 +848,7 @@ int main(int argv, const char *filename[])
    g_resolved = out;
    g_resolved_count = count;
 
-   patch_stubs(out, count);
+   patch_stubs(out, 0, count);
    mprotect(l.base, l.span, PROT_READ | PROT_WRITE | PROT_EXEC); 
 
    void *guest_stack = malloc(GUEST_STACK_SIZE);

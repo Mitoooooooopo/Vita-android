@@ -41,23 +41,13 @@ static const DeviceMapping device_map[] = {
     { "savedata0:", "./vita_fs/savedata0" },
 };
 
-int translate_vita_path(const char *vita_path, char *out, size_t out_size) {
-    for (int i = 0; i < sizeof(device_map)/sizeof(device_map[0]); i++) {
-        size_t plen = strlen(device_map[i].vita_prefix);
-        if (strncmp(vita_path, device_map[i].vita_prefix, plen) == 0) {
-            snprintf(out, out_size, "%s/%s",
-                     device_map[i].host_root,
-                     vita_path + plen); // skip past "ux0:" etc.
-            return 0;
-        }
-    }
-    return -1; // unknown device, let it fail or log it
-}
+int translate_vita_path(const char *vita_path, char *out, size_t out_size);
 
 _Static_assert(sizeof(VitaDateTime) == 0x10,
                "Incorrect VitaDateTime size");
 
 _Static_assert(sizeof(VitaIoStat) == 0x58,
                "Incorrect VitaIoStat size");
+
 
 #endif

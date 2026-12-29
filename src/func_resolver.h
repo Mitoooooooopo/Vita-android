@@ -134,6 +134,9 @@ uint32_t sceGxmTextureGetMagFilter(HleArgs *args);
 uint32_t sceGxmSetRegionClip(HleArgs *args);
 uint32_t sceGxmTextureSetPalette(HleArgs *args);
 
+//module
+uint32_t sceKernelLoadStartModule(HleArgs *args);
+
 
 extern NidBase niddata[];
 extern const int niddata_count;

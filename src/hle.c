@@ -1,4 +1,5 @@
 #include "func_resolver.h"
+#include "io/io.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,15 +10,6 @@
 #include <time.h>
 #include <sys/time.h>
 
-typedef struct {
-    uint16_t year;
-    uint16_t month;
-    uint16_t day;
-    uint16_t hour;
-    uint16_t minute;
-    uint16_t second;
-    uint32_t microsecond;
-} VitaDateTime;
 
 uint32_t sceRtcGetTime_t(HleArgs *args) {
     VitaDateTime *date = (VitaDateTime *)(uintptr_t)args->r0;
@@ -117,3 +109,4 @@ uint32_t sceKernelGetProcessTimeWide(HleArgs *args) {
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return hle_ret64((uint64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000);
 }
+

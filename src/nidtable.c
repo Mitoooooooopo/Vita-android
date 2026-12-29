@@ -191,6 +191,9 @@ NidBase niddata[] = {
     {0xE868D2B3, "sceGxmTextureGetFormat", sceGxmTextureGetFormat},
     { 0xFA695FD7, "sceGxmTextureSetMagFilter", sceGxmTextureSetMagFilter},
     { 0xFD93209D, "sceGxmSetFrontPolygonMode", hle_unimplemented },    
+
+    // module loading
+    {0x2DCC4AFA, "sceKernelLoadStartModule", sceKernelLoadStartModule}
     
     
 };

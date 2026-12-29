@@ -31,6 +31,20 @@ static void convert_time(time_t timestamp, VitaDateTime *out) {
     out->microsecond = 0;
 }
 
+
+int translate_vita_path(const char *vita_path, char *out, size_t out_size) {
+    for (int i = 0; i < sizeof(device_map)/sizeof(device_map[0]); i++) {
+        size_t plen = strlen(device_map[i].vita_prefix);
+        if (strncmp(vita_path, device_map[i].vita_prefix, plen) == 0) {
+            snprintf(out, out_size, "%s/%s",
+                     device_map[i].host_root,
+                     vita_path + plen); // skip past "ux0:" etc.
+            return 0;
+        }
+    }
+    return -1; // unknown device, let it fail or log it
+}
+
 static int vita_open_flags_to_host(int flags) {
     int result = 0;
 
