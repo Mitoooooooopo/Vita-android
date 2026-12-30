@@ -11,6 +11,7 @@
 #include <sys/stat.h>
 #include <errno.h>
 #include <time.h>
+#include <dirent.h>
 #include <limits.h>
 #define VITA_TTY_FD 1000
 
@@ -163,6 +164,78 @@ static void convert_stat_mode(
     vita->st_attr = attr;
 }
 
+typedef struct {
+    VitaIoStat st;
+    char name[256];
+    uint32_t priv, dummy;
+} VitaDirent;
+_Static_assert(sizeof(VitaDirent) == 352, "check VitaIoStat layout");
+
+static struct { DIR *d; char path[PATH_MAX]; } dirs[64];
+#define DIR_BASE 0x30001
+
+static int fill_stat(const char *host, VitaIoStat *out) {
+    struct stat s;
+    if (stat(host, &s) < 0) return -1;
+    memset(out, 0, sizeof(*out));
+    convert_stat_mode(&s, out);
+    out->st_size = (int64_t)s.st_size;
+    convert_time(s.st_ctime, &out->ctime);
+    convert_time(s.st_atime, &out->atime);
+    convert_time(s.st_mtime, &out->mtime);
+    return 0;
+}
+
+uint32_t sceIoDopen(HleArgs *args) {
+    const char *path = (const char *)(uintptr_t)args->r0;
+    char host[PATH_MAX];
+    if (translate_vita_path(path, host, sizeof(host))) return SCE_ERROR_ERRNO_ENOENT;
+    for (int i = 0; i < 64; i++) {
+        if (dirs[i].d) continue;
+        if (!(dirs[i].d = opendir(host))) {
+            printf("[HLE] sceIoDopen failed: %s errno=%d\n", host, errno);
+            return SCE_ERROR_ERRNO_ENOENT;
+        }
+        snprintf(dirs[i].path, sizeof(dirs[i].path), "%s", host);
+        return DIR_BASE + i;
+    }
+    return (uint32_t)-1;
+}
+
+uint32_t sceIoDread(HleArgs *args) {
+    uint32_t i = args->r0 - DIR_BASE;
+    VitaDirent *out = (VitaDirent *)(uintptr_t)args->r1;
+    if (i >= 64 || !dirs[i].d || !out) return (uint32_t)-1;
+    struct dirent *e;
+    while ((e = readdir(dirs[i].d))) {
+        if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
+        char full[PATH_MAX + 256];
+        snprintf(full, sizeof(full), "%s/%s", dirs[i].path, e->d_name);
+        memset(out, 0, sizeof(*out));
+        if (fill_stat(full, &out->st)) continue;
+        snprintf(out->name, sizeof(out->name), "%s", e->d_name);
+        return 1;          // got an entry
+    }
+    return 0;              // end of list
+}
+
+uint32_t sceIoDclose(HleArgs *args) {
+    uint32_t i = args->r0 - DIR_BASE;
+    if (i >= 64 || !dirs[i].d) return (uint32_t)-1;
+    closedir(dirs[i].d);
+    dirs[i].d = NULL;
+    return 0;
+}
+
+uint32_t sceIoGetstat(HleArgs *args) {
+    const char *path = (const char *)(uintptr_t)args->r0;
+    VitaIoStat *out = (VitaIoStat *)(uintptr_t)args->r1;
+    char host[PATH_MAX];
+    if (!out || translate_vita_path(path, host, sizeof(host)))
+        return SCE_ERROR_ERRNO_ENOENT;
+    return fill_stat(host, out) ? SCE_ERROR_ERRNO_ENOENT : 0;
+}
+
 uint32_t sceIoGetstatByFd(HleArgs *args) {
     int fd = (int)args->r0;
 
@@ -266,4 +339,15 @@ uint32_t sceIoRead(HleArgs *args) {
 uint32_t sceIoLseek32(HleArgs *args) {
     off_t p = lseek((int)args->r0, (int32_t)args->r1, (int)args->r2);
     return p < 0 ? (uint32_t)-1 : (uint32_t)p;
+}
+
+uint32_t sceIoPread(HleArgs *args) {  
+    int fd = (int)args->r0;
+    void *buf = (void *)(uintptr_t)args->r1;
+    int64_t off = (int64_t)((uint64_t)args->sp0 |
+                            ((uint64_t)args->sp1 << 32));
+    ssize_t n = pread64(fd, buf, args->r2, off);
+    printf("[IO] pread fd=%d size=%u off=%lld -> %zd\n",
+           fd, args->r2, (long long)off, n);
+    return n < 0 ? (uint32_t)-1 : (uint32_t)n;
 }

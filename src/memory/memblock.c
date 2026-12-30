@@ -1,6 +1,8 @@
 #include "memblock.h"
 #include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
+
 
 static MemBlockEntry memblock_table[MAX_MEMBLOCKS];
 static uint32_t next_handle = 1;  // 0 reserved as "invalid"
@@ -16,24 +18,32 @@ static MemBlockEntry *find_memblock(uint32_t handle) {
 void *host_alloc_tracked(const char *name, uint32_t type, uint32_t size, SceUID *out_handle) {
     for (int i = 0; i < MAX_MEMBLOCKS; i++) {
         if (!memblock_table[i].in_use) {
-            void *mem = malloc(size);
+
+            // Allocate 4KB-aligned, zero-initialized memory
+            void *mem = memalign(0x1000, size);
+
             if (!mem) {
-                printf("[HLE] host_alloc_tracked: host malloc failed for size=0x%X\n", size);
+                printf("[HLE] host_alloc_tracked: host allocation failed for size=0x%X\n", size);
                 return NULL;
             }
+
+            memset(mem, 0, size);
+
             memblock_table[i].vita_handle = next_handle;
             memblock_table[i].real_ptr = mem;
             memblock_table[i].size = size;
             memblock_table[i].in_use = 1;
 
             TRACE("[HLE] host_alloc_tracked: name=%s type=0x%X size=0x%X -> handle=%u (host ptr=%p)\n",
-                   name, type, size, next_handle, mem);
+                  name, type, size, next_handle, mem);
 
             if (out_handle) *out_handle = next_handle;
-            next_handle++;  
+
+            next_handle++;
             return mem;
         }
     }
+
     printf("[HLE] host_alloc_tracked: out of slots!\n");
     return NULL;
 }
@@ -45,7 +55,21 @@ uint32_t sceKernelAllocMemBlock(HleArgs *args) {
 
     SceUID handle;
     void *mem = host_alloc_tracked(name, type, size, &handle);
-    if (!mem) return 0;
+    if (!mem) {
+        uint32_t here, *sp = &here;
+        printf("[ALLOC FAIL] size=0x%X callers:", size);
+        for (int i = 0, n = 0; i < 400 && n < 16; i++) {
+            uint32_t v = sp[i];
+            if ((v & 1) && ((v >= 0x81000000 && v < 0x81180000) ||
+                            (v >= 0x82100000 && v < 0x82140000))) {
+                printf(" %08X", v);
+                n++;
+            }
+        }
+        printf("\n");
+        fflush(stdout);
+        return 0x80020190;   // any negative error will do
+    }
     return handle;
 }
 

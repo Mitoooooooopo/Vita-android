@@ -225,3 +225,19 @@ uint32_t sceGxmMapUsseMemory(HleArgs *args) {
     *(uint32_t *)(uintptr_t)args->r2 = args->r0;
     return 0;
 }
+
+#define P8(args) ((const uint8_t *)(uintptr_t)(args)->r0)
+#define PINFO(args) (*(const uint16_t *)(P8(args) + 4))
+
+uint32_t sceGxmProgramParameterGetCategory(HleArgs *args) {
+    return PINFO(args) & 0xF;
+}
+uint32_t sceGxmProgramParameterGetComponentCount(HleArgs *args) {
+    return (PINFO(args) >> 8) & 0xF;
+}
+uint32_t sceGxmProgramParameterGetArraySize(HleArgs *args) {
+    return *(const uint32_t *)(P8(args) + 8);
+}
+uint32_t sceGxmProgramParameterGetSemantic(HleArgs *args) {
+    return P8(args)[6];
+}

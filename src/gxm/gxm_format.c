@@ -128,6 +128,54 @@ uint32_t sceGxmShaderPatcherGetProgramFromId(HleArgs *args) {
     return program_id;  // returned in r0, which the guest reads as const SceGxmProgram*
 }
 
+static SceGxmProgramParameter *gxp_get_parameters(
+    const SceGxmProgram *program)
+{
+    if (!program)
+        return NULL;
+
+    const uint32_t *offset_field =
+        (const uint32_t *)((uintptr_t)program +
+        offsetof(SceGxmProgram, parameters_offset));
+
+    if (*offset_field == 0)
+        return NULL;
+
+    return (SceGxmProgramParameter *)
+        ((uintptr_t)offset_field + *offset_field);
+}
+
+uint32_t sceGxmProgramParameterGetName(HleArgs *args) {
+    const SceGxmProgramParameter *p =
+        (const SceGxmProgramParameter *)(uintptr_t)args->r0;
+    if (!p) return 0;
+    return (uint32_t)((uintptr_t)p + p->name_offset);
+}
+
+uint32_t sceGxmProgramGetParameter(HleArgs *a)
+{
+    const SceGxmProgram *program =
+        (const SceGxmProgram *)(uintptr_t)a->r0;
+
+    uint32_t index = a->r1;
+
+    if (!program)
+        return 0;
+
+    if (index >= program->parameter_count)
+        return 0;
+
+    SceGxmProgramParameter *params =
+        gxp_get_parameters(program);
+
+    if (!params)
+        return 0;
+
+    return (uint32_t)(uintptr_t)&params[index];
+}
+
+
+
 uint32_t sceGxmProgramFindParameterByName(HleArgs *args) {
     uint32_t program_ptr = args->r0;
     uint32_t name_ptr = args->r1;

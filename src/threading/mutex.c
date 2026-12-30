@@ -1,5 +1,8 @@
 #include "mutex.h"
 #include <stdio.h>
+#include <time.h>
+
+#define MAX_CONDS 512
 
 static MutexEntry mutex_table[MAX_MUTEXES];
 
@@ -8,6 +11,66 @@ static MutexEntry *find_mutex(void *pWork) {
         if (mutex_table[i].in_use && mutex_table[i].vita_handle == pWork)
             return &mutex_table[i];
     return NULL;
+}
+
+static struct { void *work; MutexEntry *m; pthread_cond_t c; int in_use; } conds[MAX_CONDS];
+
+static int find_cond(uint32_t work) {
+    for (int i = 0; i < MAX_CONDS; i++)
+        if (conds[i].in_use && conds[i].work == (void *)(uintptr_t)work)
+            return i;
+    return -1;
+}
+
+uint32_t sceKernelCreateLwCond(HleArgs *args) {  // work, name, attr, lwmutex
+    MutexEntry *m = find_mutex((void *)(uintptr_t)args->r3);
+    if (!m) return -1;
+    for (int i = 0; i < MAX_CONDS; i++) {
+        if (conds[i].in_use) continue;
+        pthread_cond_init(&conds[i].c, NULL);
+        conds[i].work = (void *)(uintptr_t)args->r0;
+        conds[i].m = m;
+        conds[i].in_use = 1;
+        return 0;
+    }
+    printf("[HLE] CreateLwCond: out of slots!\n");
+    return -1;
+}
+
+uint32_t sceKernelWaitLwCond(HleArgs *args) {    // work, timeout (us)
+    int i = find_cond(args->r0);
+    if (i < 0) return -1;
+    pthread_mutex_t *mx = &conds[i].m->real_mutex;
+    uint32_t *us = (uint32_t *)(uintptr_t)args->r1;
+    if (!us) return pthread_cond_wait(&conds[i].c, mx) ? -1 : 0;
+    struct timespec end;
+    clock_gettime(CLOCK_REALTIME, &end);
+    end.tv_sec  += *us / 1000000;
+    end.tv_nsec += (*us % 1000000) * 1000;
+    if (end.tv_nsec >= 1000000000) { end.tv_sec++; end.tv_nsec -= 1000000000; }
+    return pthread_cond_timedwait(&conds[i].c, mx, &end) ? 0x80028005 : 0;
+}
+
+uint32_t sceKernelSignalLwCond(HleArgs *args) {
+    int i = find_cond(args->r0);
+    if (i < 0) return -1;
+    pthread_cond_signal(&conds[i].c);
+    return 0;
+}
+
+uint32_t sceKernelSignalLwCondAll(HleArgs *args) {
+    int i = find_cond(args->r0);
+    if (i < 0) return -1;
+    pthread_cond_broadcast(&conds[i].c);
+    return 0;
+}
+
+uint32_t sceKernelDeleteLwCond(HleArgs *args) {
+    int i = find_cond(args->r0);
+    if (i < 0) return -1;
+    pthread_cond_destroy(&conds[i].c);
+    conds[i].in_use = 0;
+    return 0;
 }
 
 uint32_t sceKernelCreateLwMutex(HleArgs *args) {
@@ -127,4 +190,10 @@ uint32_t sceKernelUnlockLwMutex2(HleArgs *args) {
     for (uint32_t i = 0; i < args->r1; i++)
         pthread_mutex_unlock(&m->real_mutex);
     return 0;
+}
+
+uint32_t sceKernelTryLockLwMutex(HleArgs *args) {  
+    MutexEntry *m = find_mutex((void *)(uintptr_t)args->r0);
+    if (!m) return -1;
+    return pthread_mutex_trylock(&m->real_mutex) ? -1 : 0;
 }

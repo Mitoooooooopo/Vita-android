@@ -114,3 +114,6 @@ uint32_t _sceKernelGetThreadTLSAddr(HleArgs *args) {   // r0=thid, r1=key
                   : t ? t->tls : NULL;
     return tls ? (uintptr_t)&tls[args->r1 & 0xFF] : 0;
 }
+
+
+

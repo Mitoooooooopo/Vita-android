@@ -12,6 +12,7 @@ it uses vita3k shader compiler component to translate gxm shaders to glsl
 https://github.com/Vita3K/Vita3K.git
 
 
+
 ## Vita Runner is small android app wrapper over Vita-android
 
 # How to install
@@ -35,8 +36,11 @@ Max Vertex shader storage blocks and max fragement shader storage blocks should 
 
 
 
-# # Thanks
+# # Thanks 
 
+Xerpi,  project use a piece from his vita2hos project that connect vita3k shader compiler
+
+Vita3k
 this project uses vita3ks shader compiler component and portions of the project is build by looking at vita3k implementaion
 consider supporting and donating to vita3k
 https://vita3k.org/#donate

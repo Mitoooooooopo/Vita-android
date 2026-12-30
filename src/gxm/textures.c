@@ -23,6 +23,9 @@ static const TexFormat formats[] = {
     // U5U6U5_RGB
     { 0x05001000, GL_RGB565, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, 2,
       { GL_RED, GL_GREEN, GL_BLUE, GL_ONE } },
+
+    { 0x0C001000, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, 4,   // U8U8U8U8_ARGB
+      { GL_BLUE, GL_GREEN, GL_RED, GL_ALPHA } },
 };
 
 static const TexFormat *find_format(uint32_t gxm) {

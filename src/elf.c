@@ -119,9 +119,9 @@ static void *guest_to_host(LoadedImage *img, uint32_t va)
     return (uint8_t *)img->base + offset;
 }
 
-static struct { uint32_t lib, nid; uint32_t *stub; } pending[128];
+static struct { uint32_t lib, nid; uint32_t *stub; } pending[2048];
 static int pending_count;
-static struct { uint32_t lib, nid, addr; } exports[512];
+static struct { uint32_t lib, nid, addr; } exports[4096];
 static int export_count;
 static uint32_t next_base = 0x82000000;
 static uint32_t next_uid = 0x10001;
@@ -221,8 +221,19 @@ int fresolver(SceModuleInfo *sceinfo, LoadedImage *img, ResolvedStub *out, int m
 	        break;
 	    } 
 
+	    if (entry.num_syms_vars)
+	        printf("[RESOLVER] %u VAR imports, lib=%08X\n",
+	               entry.num_syms_vars, entry.library_nid);
+	    
+	    if (entry.num_syms_funcs == 0) {   // nothing to patch here
+	        cursor += entry.size;
+	        entry_index++;
+	        continue;
+	    }
+
 	    TRACE("[RESOLVER] entry %d: size=0x%X nid=0x%08X funcs=%u (cursor=%p)\n",
 	               entry_index, entry.size, entry.library_nid, entry.num_syms_funcs, cursor);
+
 	   
 
 	    DBG_PRINT("\nImport Entry %d\n", entry_index);
@@ -292,13 +303,18 @@ int fresolver(SceModuleInfo *sceinfo, LoadedImage *img, ResolvedStub *out, int m
 	        }
 	        
 	        if (!found) {
+                if (nid == 0x8CBA03D5) {   // sceClibSnprintf , a special case 
+                    write_stub((uint32_t *)(uintptr_t)stub_vaddr,
+                               (uint32_t)(uintptr_t)snprintf);
+                    continue;
+                }
                 write_trap((uint32_t *)(uintptr_t)stub_vaddr, nid);
 	            printf("[RESOLVER] WARNING: no handler registered for NID 0x%08X (stub=0x%08X)\n",
 	                   nid, stub_vaddr);
 
 	            if (!link_from_exports(entry.library_nid, nid,
 	                                   (uint32_t *)(uintptr_t)stub_vaddr) 
-	                && pending_count < 128) {
+	                && pending_count < 2048) {
 	                pending[pending_count].lib  = entry.library_nid;
 	                pending[pending_count].nid  = nid;
 	                pending[pending_count].stub = (uint32_t *)(uintptr_t)stub_vaddr;
@@ -458,6 +474,23 @@ typedef struct {
     uint32_t num_vars, num_tls, lib_nid, lib_name, nid_table, entry_table;
 } Export;
 
+
+static uint32_t process_param;
+
+static void find_process_param(uint8_t *p, uint8_t *end) {
+    while (p < end) {
+        Export *x = (Export *)p;
+        if (!x->size) break;
+        uint32_t *nids = (uint32_t *)(uintptr_t)x->nid_table;
+        uint32_t *addr = (uint32_t *)(uintptr_t)x->entry_table;
+        for (uint32_t i = x->num_funcs; i < x->num_funcs + x->num_vars; i++)
+            if (nids[i] == 0x70FBA1E7) process_param = addr[i];
+        p += x->size;
+    }
+}
+
+uint32_t sceKernelGetProcessParam(HleArgs *args) { return process_param; }
+
 static void link_exports(uint8_t *p, uint8_t *end) {
     while (p < end) {
         Export *x = (Export *)p;
@@ -467,7 +500,7 @@ static void link_exports(uint8_t *p, uint8_t *end) {
         uint32_t *funcs = (uint32_t *)(uintptr_t)x->entry_table;
 
         for (int i = 0; i < x->num_funcs; i++) {
-            if (export_count < 512) {
+            if (export_count < 4096) {
                 exports[export_count].lib = x->lib_nid;
                 exports[export_count].nid = nids[i];
                 exports[export_count].addr = funcs[i];
@@ -851,6 +884,25 @@ int main(int argv, const char *filename[])
    patch_stubs(out, 0, count);
    mprotect(l.base, l.span, PROT_READ | PROT_WRITE | PROT_EXEC); 
 
+   //load module
+
+   find_process_param((uint8_t *)l.base + sceinfo.export_top,
+                      (uint8_t *)l.base + sceinfo.export_end);
+   printf("[BOOT] process param = %08X\n", process_param);
+
+   static const char *mods[] = {
+       "app0:sce_module/libfios2.suprx",
+       "app0:sce_module/libc.suprx",
+       "app0:sce_module/libult.suprx",
+   };
+   for (int i = 0; i < 3; i++) {
+       HleArgs a = {0};
+       a.r0 = (uint32_t)(uintptr_t)mods[i];
+       uint32_t r = sceKernelLoadStartModule(&a);
+       printf("[MOD] %s -> %08X\n", mods[i], r);
+   }
+   //end
+   
    void *guest_stack = malloc(GUEST_STACK_SIZE);
    uintptr_t guest_sp = ((uintptr_t)guest_stack + GUEST_STACK_SIZE) & ~0x7;
    

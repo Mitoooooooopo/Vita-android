@@ -4,13 +4,17 @@
 NidBase niddata[] = {
     {0x16512F59, "sceIoSyncByFd", hle_unimplemented},
     {0x34EFD876, "sceIoWrite", sceIoWrite},
-    {0x422A221A, "sceIoDclose", hle_unimplemented},
+    {0x422A221A, "sceIoDclose", sceIoDclose},
     {0x49252B9B, "sceIoLseek32", sceIoLseek32},
     {0xC70B8886, "sceIoClose", sceIoClose},
     {0xFDB32293, "sceIoRead", sceIoRead},
     {0x99BA173E, "sceIoLseek", sceIoLseek},
-    
+    {0xA9283DD0, "sceIoDopen", sceIoDopen},
+    {0x9C8B6624, "sceIoDread", sceIoDread},
+    {0xBCA5B623, "sceIoGetstat", sceIoGetstat},
+    {0x52315AD7, "sceIoPread", sceIoPread},
     {0x04B30CB2, "sceIoDevctl", hle_unimplemented},
+    
     {0x0CA71EA2, "sceKernelSendMsgPipe", hle_unimplemented},
     {0x0FB972F9, "sceKernelGetThreadId", sceKernelGetThreadId},
     {0x14E9DBD7, "sceClibMemcpy", sceClibMemcpy},
@@ -28,19 +32,16 @@ NidBase niddata[] = {
     {0x8D9C5461, "sceKernelGetThreadInfo", hle_unimplemented},
     {0x91FA6614, "sceKernelUnlockLwMutex", sceKernelUnlockLwMutex},
     {0x9670D39F, "sceIoMkdir", hle_unimplemented},
-    {0x99BA173E, "sceIoLseek", hle_unimplemented},
-    {0xA9283DD0, "sceIoDopen", hle_unimplemented},
     {0xB295EB61, "sceKernelGetTLSAddr", sceKernelGetTLSAddr},
-    {0xBCA5B623, "sceIoGetstat", hle_unimplemented},
     {0xDA6EC8EF, "sceKernelCreateLwMutex", sceKernelCreateLwMutex},
     {0xE20ED0F3, "sceIoRemove", hle_unimplemented},
     {0xE9F91EC8, "sceIoRmdir", hle_unimplemented},
-    {0xE9F973B1, "sceKernelGetProcessTimeLow", hle_unimplemented},
     {0xED53334A, "sceKernelCreateMutex", sceKernelCreateMutex},
     {0xF737E369, "sceIoRename", hle_unimplemented},
     {0xFA26BC62, "sceClibPrintf", hle_unimplemented}, 
     {0x1A372EC8, "sceKernelUnlockMutex", sceKernelUnlockMutex},
     {0x120AFC8C, "sceKernelUnlockLwMutex2", sceKernelUnlockLwMutex2},
+    {0xA6A2C915, "sceKernelTryLockLwMutex", sceKernelTryLockLwMutex},
     
     {0x1B74CB89, "_sceKernelCancelMutex", hle_unimplemented},
     {0x1D17DECF, "sceKernelExitDeleteThread", hle_unimplemented},
@@ -48,7 +49,7 @@ NidBase niddata[] = {
     {0xBACA6891, "_sceKernelGetThreadTLSAddr", _sceKernelGetThreadTLSAddr},
     {0xCB78710D, "sceKernelDeleteMutex", sceKernelDeleteMutex},
     {0xE78BCCF7, "sceKernelDeleteMsgPipe", hle_unimplemented}, 
-    
+    {0xCC18FBAE, "sceKernelChangeThreadVfpException", hle_unimplemented},
     {0xC5C11EE7, "sceKernelCreateThread", sceKernelCreateThread},
     {0xF08DE149, "sceKernelStartThread", sceKernelStartThread},
     {0x4B675D05, "sceKernelDelayThread", sceKernelDelayThread},
@@ -60,6 +61,8 @@ NidBase niddata[] = {
     {0x8DE6FEB7, "sceRtcGetTime_t", sceRtcGetTime_t},
     {0x23F79274, "sceRtcGetCurrentTick", sceRtcGetCurrentTick},
     {0x811313B3, "sceRtcGetTickResolution", sceRtcGetTickResolution},
+    {0xC995DE02, "sceRtcGetTime64_t", sceRtcGetTime64_t},
+    {0xE9F973B1, "sceKernelGetProcessTimeLow", sceKernelGetProcessTimeLow},
 
     {0x0C8A38E1, "sceKernelExitThread", hle_unimplemented}, 
 
@@ -96,7 +99,7 @@ NidBase niddata[] = {
     {0x0733D8AE, "sceGxmFinish", hle_unimplemented},
     {0x099134F5, "sceGxmUnmapVertexUsseMemory", hle_unimplemented},
     {0x0B94C50A, "sceGxmDestroyRenderTarget", hle_unimplemented},
-    {0x277794C4, "sceGxmProgramFindParameterByName", sceGxmProgramFindParameterByName},
+    //{0x277794C4, "sceGxmProgramFindParameterByName", sceGxmProgramFindParameterByName},
     {0x2B528462, "sceGxmShaderPatcherRegisterProgram", sceGxmShaderPatcherRegisterProgram},
     {0x31FF8ABD, "sceGxmSetVertexProgram", sceGxmSetVertexProgram},
     {0x3D25FCE9, "sceGxmPadHeartbeat", hle_unimplemented},
@@ -132,7 +135,13 @@ NidBase niddata[] = {
     {0xAE7FBB51, "sceGxmTextureGetMagFilter", sceGxmTextureGetMagFilter},
     {0x70C86868, "sceGxmSetRegionClip", sceGxmSetRegionClip},
     {0xDD6AABFA, "sceGxmTextureSetPalette", sceGxmTextureSetPalette},
-
+    {0x06FF9151, "sceGxmProgramGetParameter", sceGxmProgramGetParameter},
+    {0x277794C4, "sceGxmProgramFindParameterByName", sceGxmProgramFindParameterByName},
+    {0x6AF88A5D, "sceGxmProgramParameterGetName", sceGxmProgramParameterGetName},
+    {0x1997DC17, "sceGxmProgramParameterGetCategory", sceGxmProgramParameterGetCategory},
+    {0xBD2998D1, "sceGxmProgramParameterGetComponentCount", sceGxmProgramParameterGetComponentCount},
+    {0xDBA8D061, "sceGxmProgramParameterGetArraySize", sceGxmProgramParameterGetArraySize},
+    {0xE6D9C4CE, "sceGxmProgramParameterGetSemantic", sceGxmProgramParameterGetSemantic},
     
     //sceCtrl
     {0xA497B150, "sceCtrlSetSamplingMode", hle_unimplemented},
@@ -145,7 +154,6 @@ NidBase niddata[] = {
     {0x1B9C5D14, "sceTouchSetSamplingState", hle_unimplemented},
     {0xFF082DF0, "sceTouchPeek", sceTouchPeek},
 
-    { 0x02DB3F5F, "sceAudioOutOutput", hle_unimplemented },
     { 0x0FD2CDA2, "sceMotionReset", hle_unimplemented },
     { 0x10A2CA25, "sceTouchGetPanelInfo", hle_unimplemented },
     {0x126A3EB3, "sceGxmTextureGetWidth", sceGxmTextureGetWidth},
@@ -164,8 +172,6 @@ NidBase niddata[] = {
     { 0x47D679EA, "sceMotionGetSensorState", hle_unimplemented },
     {0x5420A086, "sceGxmTextureGetHeight", sceGxmTextureGetHeight},
     { 0x595D3FA6, "sceKernelGetSemaInfo", hle_unimplemented },
-    { 0x5BC341E4, "sceAudioOutOpenPort", hle_unimplemented },
-    { 0x64167F11, "sceAudioOutSetVolume", hle_unimplemented },
     { 0x69E2E6B5, "sceAudioOutReleasePort", hle_unimplemented },
     { 0x72FC1F54, "sceKernelTryLockMutex", hle_unimplemented },
     { 0x838A3AF4, "sceImeDialogTerm", hle_unimplemented },
@@ -173,7 +179,6 @@ NidBase niddata[] = {
     { 0x90530F2F, "sceCommonDialogUpdate", hle_unimplemented },
     { 0x917EA390, "sceMotionSetDeadband", hle_unimplemented },
     { 0x9C0180E1, "sceKernelDelayThreadCB", hle_unimplemented },
-    { 0x9C8B6624, "sceIoDread", hle_unimplemented },
     {0x9CC2BFDF, "sceClibMemcmp", sceClibMemcmp},
     { 0xAF09FCDB, "sceMotionSetTiltCorrection", hle_unimplemented },
     { 0xAF32CB1D, "sceMotionStopSampling", hle_unimplemented },
@@ -186,16 +191,63 @@ NidBase niddata[] = {
     { 0xDACB2A41, "sceMotionSetAngleThreshold", hle_unimplemented },
     { 0xDB32948A, "sceKernelDeleteSema", hle_unimplemented },
     { 0xDBCAA0C9, "sceCtrlSetActuator", hle_unimplemented },
-    { 0xDD6AABFA, "sceGxmTextureSetPalette", hle_unimplemented },
+//     { 0xDD6AABFA, "sceGxmTextureSetPalette", hle_unimplemented },
     { 0xDDB395A9, "sceKernelWaitThreadEnd", hle_unimplemented },
     {0xE868D2B3, "sceGxmTextureGetFormat", sceGxmTextureGetFormat},
     { 0xFA695FD7, "sceGxmTextureSetMagFilter", sceGxmTextureSetMagFilter},
     { 0xFD93209D, "sceGxmSetFrontPolygonMode", hle_unimplemented },    
-
+    
     // module loading
-    {0x2DCC4AFA, "sceKernelLoadStartModule", sceKernelLoadStartModule}
-    
-    
+    {0x2DCC4AFA, "sceKernelLoadStartModule", sceKernelLoadStartModule},
+    {0x2BE3E066, "sceKernelGetProcessParam", sceKernelGetProcessParam},
+    //flags
+    {0x8516D040, "sceKernelCreateEventFlag", sceKernelCreateEventFlag},
+    {0x9EF9C0C5, "sceKernelSetEventFlag", sceKernelSetEventFlag},
+    {0xD018793F, "sceKernelClearEventFlag", sceKernelClearEventFlag},
+    {0x83C0E2AF, "sceKernelWaitEventFlag", sceKernelWaitEventFlag},
+    //{ 0x11FE9B8B, "sceKernelDeleteEventFlag", sceKernelDeleteEventFlag },
+    //{ 0x9C0B8285, "sceKernelCloseEventFlag", sceKernelCloseEventFlag },
+
+    // Lightweight condition variables (LwCond)
+    {0x48C7EAE6, "sceKernelCreateLwCond", sceKernelCreateLwCond},
+    {0x721F6CB3, "sceKernelDeleteLwCond", hle_unimplemented},
+    {0x3AC63B9A, "sceKernelSignalLwCond", sceKernelSignalLwCond},
+    {0xE5241A0C, "sceKernelSignalLwCondAll", sceKernelSignalLwCondAll},
+    {0xFC1A48EB, "sceKernelSignalLwCondTo", hle_unimplemented},
+    {0xE1878282, "sceKernelWaitLwCond", sceKernelWaitLwCond},
+    {0x8FA54B07, "sceKernelWaitLwCondCB", hle_unimplemented},
+
+    //fios
+    {0x61C4AAC4, "sceFiosOverlayResolveWithRangeSync02", sceFiosOverlayResolveWithRangeSync02},
+
+    //audio
+    {0x5BC341E4, "sceAudioOutOpenPort", sceAudioOutOpenPort},
+    {0x02DB3F5F, "sceAudioOutOutput", sceAudioOutOutput},
+    {0x64167F11, "sceAudioOutSetVolume", sceAudioOutSetVolume},
+    {0x98703DBC, "sceNgsPatchGetInfo", sceNgsPatchGetInfo},
+    {0x6CE8B36F, "sceNgsSystemGetRequiredMemorySize", sceNgsSystemGetRequiredMemorySize},
+    {0xED14CF4A, "sceNgsSystemInit", sceNgsSystemInit},
+    {0x477318C0, "sceNgsRackGetRequiredMemorySize", sceNgsRackGetRequiredMemorySize},
+    {0x0A92E4EC, "sceNgsRackInit", sceNgsRackInit},
+    {0xFE1A98E9, "sceNgsRackGetVoiceHandle", sceNgsRackGetVoiceHandle},
+    {0x64D80013, "sceNgsSystemSetFlags", sceNgsOk},
+    {0xCE53BC33, "sceNgsVoiceDefGetScreamVoice", sceNgsVoiceDefGet},
+    {0xCD63A2BF, "sceNgsVoiceDefGetScreamAtrac9Voice", sceNgsVoiceDefGet},
+    {0x0E0ACB68, "sceNgsVoiceDefGetCompressorBuss", sceNgsVoiceDefGet},
+    {0xAB6BEF8F, "sceNgsVoiceLockParams", sceNgsVoiceLockParams},
+    {0xD668B49C, "sceNgsPatchCreateRouting", sceNgsPatchCreateRouting},
+    {0xD5D5FCCD, "sceGxmProgramGetParameterCount", sceGxmProgramGetParameterCount},
+    {0x3D46D8A7, "sceNgsVoiceUnlockParams", sceNgsOk},
+    {0x1DDBEBEB, "sceNgsVoiceInit", sceNgsOk},
+    {0x9AB87E71, "sceNgsVoiceBypassModule", sceNgsOk},
+    {0xFA0A0F34, "sceNgsVoicePlay", sceNgsOk},
+    {0xA0F5402D, "sceNgsVoicePatchSetVolumesMatrix", sceNgsOk},
+    {0x79A121D1, "sceNgsVoiceDefGetMasterBuss", sceNgsVoiceDefGet},
+    {0x9DCF50F5, "sceNgsVoiceDefGetReverbBuss", sceNgsVoiceDefGet},
+    {0xC9B8C0B4, "sceNgsVoiceGetStateData", sceNgsVoiceGetStateData},
+    {0x17A6F564, "sceNgsVoiceSetFinishedCallback", sceNgsOk},
+    {0x24E909A8, "sceNgsVoiceSetModuleCallback", sceNgsOk},
+    {0x684F080C, "sceNgsSystemUpdate", sceNgsOk}
 };
 
 const int niddata_count = sizeof(niddata) / sizeof(niddata[0]);

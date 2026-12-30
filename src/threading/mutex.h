@@ -4,8 +4,8 @@
 #include "../func_resolver.h"
 #include <pthread.h>
 
-#define MAX_MUTEXES 32
-#define MAX_HEAVY_MUTEXES 32
+#define MAX_MUTEXES 1024
+#define MAX_HEAVY_MUTEXES 256
 
 typedef struct {
     void *vita_handle;

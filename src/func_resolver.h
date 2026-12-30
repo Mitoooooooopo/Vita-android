@@ -2,7 +2,7 @@
 #define FUNC_RESOLVER_H
 
 #include <stdint.h>
-#define WRAPPER_COUNT 256
+#define WRAPPER_COUNT 2048
 
 
 typedef struct {
@@ -14,7 +14,7 @@ typedef uint32_t (*HleHandler)(HleArgs *args);
 
 typedef struct NidBase{
 	uint32_t NID;
-	char name[38];
+	char name[120];
 	HleHandler handler;
 } NidBase;
 
@@ -36,12 +36,19 @@ uint32_t sceIoClose(HleArgs *args);
 uint32_t sceIoLseek(HleArgs *args);
 uint32_t sceIoLseek32(HleArgs *args);
 uint32_t sceIoRead(HleArgs *args);
+uint32_t sceIoDopen(HleArgs *args);
+uint32_t sceIoDread(HleArgs *args);
+uint32_t sceIoDclose(HleArgs *args);
+uint32_t sceIoGetstat(HleArgs *args);
+uint32_t sceIoPread(HleArgs *args);
 
 uint32_t sceRtcGetTime_t(HleArgs *args);
 uint32_t sceRtcGetTickResolution(HleArgs *args);
 uint32_t sceRtcGetCurrentTick(HleArgs *args);
 uint32_t sceKernelLibcGettimeofday(HleArgs *args);
 uint32_t sceKernelGetProcessTimeWide(HleArgs *args);
+uint32_t sceRtcGetTime64_t(HleArgs *args);
+uint32_t sceKernelGetProcessTimeLow(HleArgs *args);
 
 uint32_t sceClibMemset(HleArgs *args);
 uint32_t sceClibMemmove(HleArgs *args);
@@ -59,6 +66,12 @@ uint32_t sceKernelUnlockMutex(HleArgs *args);
 uint32_t sceKernelDeleteMutex(HleArgs *args);
 uint32_t _sceKernelGetThreadTLSAddr(HleArgs *args);
 uint32_t sceKernelUnlockLwMutex2(HleArgs *args);
+uint32_t sceKernelTryLockLwMutex(HleArgs *args);
+
+uint32_t sceKernelCreateLwCond(HleArgs *args);
+uint32_t sceKernelWaitLwCond(HleArgs *args);
+uint32_t sceKernelSignalLwCond(HleArgs *args);
+uint32_t sceKernelSignalLwCondAll(HleArgs *args);
 
 uint32_t sceKernelCreateThread(HleArgs *args);
 uint32_t sceKernelStartThread(HleArgs *args);
@@ -133,9 +146,43 @@ uint32_t sceGxmTextureGetMinFilter(HleArgs *args);
 uint32_t sceGxmTextureGetMagFilter(HleArgs *args);
 uint32_t sceGxmSetRegionClip(HleArgs *args);
 uint32_t sceGxmTextureSetPalette(HleArgs *args);
+uint32_t sceGxmProgramFindParameterByName(HleArgs *args);
+uint32_t sceGxmProgramGetParameter(HleArgs *args);
+uint32_t sceGxmProgramParameterGetName(HleArgs *args);
+
+uint32_t sceGxmProgramParameterGetCategory(HleArgs *args);
+uint32_t sceGxmProgramParameterGetComponentCount(HleArgs *args);
+uint32_t sceGxmProgramParameterGetArraySize(HleArgs *args);
+uint32_t sceGxmProgramParameterGetSemantic(HleArgs *args);
 
 //module
 uint32_t sceKernelLoadStartModule(HleArgs *args);
+uint32_t sceKernelGetProcessParam(HleArgs *args);
+// flags
+uint32_t sceKernelWaitEventFlag(HleArgs *args);
+uint32_t sceKernelClearEventFlag(HleArgs *args);
+uint32_t sceKernelSetEventFlag(HleArgs *args);
+uint32_t sceKernelCreateEventFlag(HleArgs *args);
+
+//fios
+uint32_t sceFiosOverlayResolveWithRangeSync02(HleArgs *args);
+
+// audio
+uint32_t sceAudioOutOpenPort(HleArgs *args);
+uint32_t sceAudioOutOutput(HleArgs *args);
+uint32_t sceAudioOutSetVolume(HleArgs *args);
+uint32_t sceNgsVoiceDefGet(HleArgs *args);
+uint32_t sceNgsOk(HleArgs *args);
+uint32_t sceNgsRackGetVoiceHandle(HleArgs *args);
+uint32_t sceNgsRackInit(HleArgs *args);
+uint32_t sceNgsSystemInit(HleArgs *args);
+uint32_t sceNgsRackGetRequiredMemorySize(HleArgs *args);
+uint32_t sceNgsSystemGetRequiredMemorySize(HleArgs *args);
+uint32_t sceNgsVoiceLockParams(HleArgs *args);
+uint32_t sceNgsPatchCreateRouting(HleArgs *args);
+uint32_t sceNgsVoiceGetStateData(HleArgs *args);
+uint32_t sceGxmProgramGetParameterCount(HleArgs *args);
+uint32_t sceNgsPatchGetInfo(HleArgs *args);
 
 
 extern NidBase niddata[];
