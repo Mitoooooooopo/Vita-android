@@ -166,6 +166,9 @@ uint32_t sceKernelCreateEventFlag(HleArgs *args);
 
 //fios
 uint32_t sceFiosOverlayResolveWithRangeSync02(HleArgs *args);
+uint32_t sceFiosOverlayAddForProcess02(HleArgs *args);
+uint32_t sceFiosOverlayGetList02(HleArgs *args);
+uint32_t sceFiosOverlayThreadSetDisabled02(HleArgs *args);
 
 // audio
 uint32_t sceAudioOutOpenPort(HleArgs *args);

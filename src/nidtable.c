@@ -202,7 +202,7 @@ NidBase niddata[] = {
     {0x2BE3E066, "sceKernelGetProcessParam", sceKernelGetProcessParam},
     //flags
     {0x8516D040, "sceKernelCreateEventFlag", sceKernelCreateEventFlag},
-    {0x9EF9C0C5, "sceKernelSetEventFlag", sceKernelSetEventFlag},
+    {0xEC94DFF7, "sceKernelSetEventFlag", sceKernelSetEventFlag},
     {0xD018793F, "sceKernelClearEventFlag", sceKernelClearEventFlag},
     {0x83C0E2AF, "sceKernelWaitEventFlag", sceKernelWaitEventFlag},
     //{ 0x11FE9B8B, "sceKernelDeleteEventFlag", sceKernelDeleteEventFlag },
@@ -219,7 +219,10 @@ NidBase niddata[] = {
 
     //fios
     {0x61C4AAC4, "sceFiosOverlayResolveWithRangeSync02", sceFiosOverlayResolveWithRangeSync02},
-
+    {0x6C4BE9CD, "sceFiosOverlayAddForProcess02", sceFiosOverlayAddForProcess02},
+    {0x1DD808D1, "sceFiosOverlayGetList02", hle_unimplemented},    
+    {0x70321220, "sceFiosOverlayThreadSetDisabled02", sceFiosOverlayThreadSetDisabled02},
+    {0xF5C1F928, "sceFiosOverlayGetRecommendedScheduler02", hle_unimplemented},
     //audio
     {0x5BC341E4, "sceAudioOutOpenPort", sceAudioOutOpenPort},
     {0x02DB3F5F, "sceAudioOutOutput", sceAudioOutOutput},

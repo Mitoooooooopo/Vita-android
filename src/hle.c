@@ -10,7 +10,6 @@
 #include <time.h>
 #include <sys/time.h>
 
-
 uint32_t sceRtcGetTime_t(HleArgs *args) {
     VitaDateTime *date = (VitaDateTime *)(uintptr_t)args->r0;
     time_t *result = (time_t *)(uintptr_t)args->r1;
@@ -176,24 +175,117 @@ uint32_t sceKernelWaitEventFlag(HleArgs *args) {    // id, bits, mode, out, time
     return ret;
 }
 
+typedef struct {
+    uint8_t  type, order;
+    uint16_t dst_len, src_len, unk;
+    int32_t  pid, id;
+    char     dst[292], src[292];
+} Overlay;
+_Static_assert(sizeof(Overlay) == 0x258, "overlay size");
+
+#define MAX_OV 64
+static Overlay ovs[MAX_OV];
+static int ov_count;
+static pthread_mutex_t ov_lock = PTHREAD_MUTEX_INITIALIZER;
+static __thread int ov_disabled;
+
+static void apply_overlays(char *path, size_t size,
+                           uint8_t min, uint8_t max) {
+    
+    pthread_mutex_lock(&ov_lock);
+    for (int order = min; order <= max; order++)
+        for (int i = 0; i < ov_count; i++) {
+            Overlay *o = &ovs[i];
+            size_t n = strlen(o->dst);
+            if (o->order != order || !n || strncmp(path, o->dst, n))
+                continue;
+            if (o->dst[n-1] != '/' && path[n] && path[n] != '/')
+                continue;
+            if (ov_disabled && order < 0x80) continue;
+            char tmp[1024];
+            snprintf(tmp, sizeof tmp, "%s%s", o->src, path + n);
+            snprintf(path, size, "%s", tmp);
+        }
+    pthread_mutex_unlock(&ov_lock);
+}
+
 
 uint32_t sceFiosOverlayResolveWithRangeSync02(HleArgs *args) {
-	const char *in = (const char *)(uintptr_t)args->r2;
-	 char *out = (char *)(uintptr_t)args->r3;
-	 uint32_t max = args->sp0;
-	 TRACE("[FIOS] resolve '%s' out=%p max=%u\n",
-	        in ? in : "(null)", (void *)out, max);
+    const char *in = (const char *)(uintptr_t)args->r2;
+    char *out = (char *)(uintptr_t)args->r3;
+    uint32_t max = args->sp0;
+    if (!in || !out || !max || max > 0x10000)
+        return 0xFFFFFFFF;
 
-	 char fixed[512];
-	 if (in && !strncmp(in, "app0:/pc/", 9)) {
-	     snprintf(fixed, sizeof(fixed), "app0:/gamedata_files/%s", in + 6);
-	     in = fixed;
-	 }
-	 if (!in || !out || !max || max > 0x10000 || strlen(in) >= max)
-	     return (uint32_t)-1;
-	 strcpy(out, in);
-	 return 0;
+    char path[1024];
+    snprintf(path, sizeof path, "%s", in);
+    apply_overlays(path, sizeof path, args->sp1, args->sp2);
+
+    // temporary: remove once this line stops appearing
+    if (!strncmp(path, "app0:/pc/", 9)) {
+        char tmp[1024];
+        snprintf(tmp, sizeof tmp, "app0:/gamedata_files/%s", path + 6);
+        snprintf(path, sizeof path, "%s", tmp);
+        TRACE("[FIOS] HACK used for '%s'\n", in);
+    }
+
+    TRACE("[FIOS] resolve '%s' -> '%s' order=%u..%u\n",
+          in, path, args->sp1, args->sp2);
+    if (strlen(path) >= max)
+        return 0xFFFFFFFF;
+    strcpy(out, path);
+    return 0;
 }
+
+uint32_t sceFiosOverlayAddForProcess02(HleArgs *args) { 
+    const Overlay *in = (const void *)(uintptr_t)args->r1;
+    int32_t *out_id = (void *)(uintptr_t)args->r2;
+    if (!in || !out_id) return 0xFFFFFFFF;
+
+    pthread_mutex_lock(&ov_lock);
+    if (ov_count >= MAX_OV) {
+        pthread_mutex_unlock(&ov_lock);
+        return 0xFFFFFFFF;
+    }
+    Overlay *o = &ovs[ov_count];
+    *o = *in;
+    o->dst[291] = o->src[291] = 0;
+    o->id = *out_id = ++ov_count;
+    TRACE("[FIOS] add type=%u order=%u '%s' -> '%s'\n",
+          o->type, o->order, o->dst, o->src);
+    pthread_mutex_unlock(&ov_lock);
+    return 0;
+}
+
+uint32_t sceFiosOverlayGetList02(HleArgs *args) {
+    uint8_t min = args->r1, max = args->r2;
+    int32_t *ids = (void *)(uintptr_t)args->r3;
+    uint32_t cap = args->sp0;
+    uint32_t *actual = (void *)(uintptr_t)args->sp1;
+    TRACE("[FIOS] list min=%u max=%u ids=%p cap=%u actual=%p\n",
+          min, max, (void *)ids, cap, (void *)actual);
+
+    uint32_t n = 0;
+    pthread_mutex_lock(&ov_lock);
+    for (int i = 0; i < ov_count; i++) {
+        if (ovs[i].order < min || ovs[i].order > max) continue;
+        if (ids && n < cap) ids[n] = ovs[i].id;
+        n++;
+    }
+    pthread_mutex_unlock(&ov_lock);
+
+    if (actual) {
+        TRACE("[FIOS] count before=%08x new=%u\n", *actual, n);
+        *actual = n;
+    }
+    return 0;
+}
+
+uint32_t sceFiosOverlayThreadSetDisabled02(HleArgs *args) {
+    ov_disabled = args->r0 != 0;
+    return 0;
+}
+
 
 uint32_t sceRtcGetTime64_t(HleArgs *args) { 
     const VitaDateTime *d = (const VitaDateTime *)(uintptr_t)args->r0;

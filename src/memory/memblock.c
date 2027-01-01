@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-
+//#include <signal.h>
 
 static MemBlockEntry memblock_table[MAX_MEMBLOCKS];
 static uint32_t next_handle = 1;  // 0 reserved as "invalid"
@@ -68,6 +68,7 @@ uint32_t sceKernelAllocMemBlock(HleArgs *args) {
         }
         printf("\n");
         fflush(stdout);
+       // raise(SIGTRAP);
         return 0x80020190;   // any negative error will do
     }
     return handle;
