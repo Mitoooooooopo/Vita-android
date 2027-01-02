@@ -151,6 +151,7 @@ uint32_t sceGxmProgramGetParameter(HleArgs *args);
 uint32_t sceGxmProgramParameterGetName(HleArgs *args);
 uint32_t sceGxmTextureSetVAddrMode(HleArgs *args);
 uint32_t sceGxmTextureSetUAddrMode(HleArgs *args);
+uint32_t sceGxmTextureInitSwizzled(HleArgs *args);
 
 uint32_t sceGxmProgramParameterGetCategory(HleArgs *args);
 uint32_t sceGxmProgramParameterGetComponentCount(HleArgs *args);

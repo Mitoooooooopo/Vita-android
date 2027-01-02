@@ -3,7 +3,8 @@
 #include "../func_resolver.h"
 
 #include <stdint.h>
-
+#include <stdlib.h>
+#include <string.h>
 #include <GLES3/gl3.h>
 uint32_t frame_id = 1;
 
@@ -38,6 +39,15 @@ static uint32_t wrap_bits(uint32_t m) { return m == 0 ? 1 : m == 1 ? 2 : 0; }
 static const GLint wraps[] = { GL_CLAMP_TO_EDGE, GL_REPEAT,
                                GL_MIRRORED_REPEAT, GL_CLAMP_TO_EDGE };
 
+static uint32_t swz(uint32_t x, uint32_t y, uint32_t w, uint32_t h) {
+    uint32_t out = 0, shift = 0;
+    for (uint32_t b = 1; b < w || b < h; b <<= 1) {
+        if (b < h) out |= ((y & b) ? 1u : 0u) << shift++;
+        if (b < w) out |= ((x & b) ? 1u : 0u) << shift++;
+    }
+    return out;
+}
+
 #define TEX_CACHE_SIZE 256
 typedef struct {
     uint32_t data, format, hash;
@@ -62,13 +72,15 @@ static uint32_t hash_pixels(const uint8_t *p, uint32_t w, uint32_t h,
 }
 
 void bind_texture_cached(const HleTexture *t) {
-    const TexFormat *f = find_format(t->format);
+
+    int swizzled = t->format & 1;
+    const TexFormat *f = find_format(t->format & ~1u);
     if(!t->data || f == NULL) {
         printf("[HLE] unhandled texture format 0x%08X\n", t->format);
         return;
     }
     
-    uint32_t pitch = (t->width + 7) & ~7;
+    uint32_t pitch = swizzled ? t->width : (t->width + 7) & ~7;
     static uint32_t next;
     TexEntry *e = NULL;
     for (int i = 0; i < TEX_CACHE_SIZE; i++)
@@ -98,9 +110,23 @@ void bind_texture_cached(const HleTexture *t) {
 
     if (upload) {
         e->hash = hash;
-        glPixelStorei(GL_UNPACK_ROW_LENGTH, pitch);
+        //for swizzle
+        const uint8_t *src = (const uint8_t *)(uintptr_t)t->data;
+        const uint8_t *pixels = src;
+        uint8_t *tmp = NULL;
+        if (swizzled && (tmp = malloc((size_t)t->width * t->height * f->bpp))) {
+            for (uint32_t y = 0; y < t->height; y++)
+                for (uint32_t x = 0; x < t->width; x++)
+                    memcpy(tmp + (y * t->width + x) * f->bpp,
+                           src + swz(x, y, t->width, t->height) * f->bpp, f->bpp);
+            pixels = tmp;
+        }
+        //end
+        
+        glPixelStorei(GL_UNPACK_ROW_LENGTH, pitch);                     
         glTexImage2D(GL_TEXTURE_2D, 0, f->internal, t->width, t->height, 0,
-                     f->format, f->type, (const void *)(uintptr_t)t->data);
+                     f->format, f->type, pixels);
+        free(tmp); //siwzzle
         glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_R, f->swizzle[0]);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_G, f->swizzle[1]);
@@ -134,6 +160,13 @@ uint32_t sceGxmTextureInitLinear(HleArgs *args) {
     return 0;
 }
 
+uint32_t sceGxmTextureInitSwizzled(HleArgs *args) {
+    uint32_t r = sceGxmTextureInitLinear(args);
+    if (!r) ((HleTexture *)(uintptr_t)args->r0)->format |= 1;
+    return r;
+}
+
+
 uint32_t sceGxmSetFragmentTexture(HleArgs *args) {
     SceGxmContext *ctx = (SceGxmContext *)(uintptr_t)args->r0;
     if (!ctx || args->r1 >= 16) return 0x805B0004;
@@ -157,8 +190,7 @@ uint32_t sceGxmTextureGetData(HleArgs *args) {
 #define TEX(args) ((const HleTexture *)(uintptr_t)(args)->r0)
 uint32_t sceGxmTextureGetWidth(HleArgs *args)  { return TEX(args)->width; }   
 uint32_t sceGxmTextureGetHeight(HleArgs *args) { return TEX(args)->height; }  
-uint32_t sceGxmTextureGetFormat(HleArgs *args) { return TEX(args)->format; }  
-
+uint32_t sceGxmTextureGetFormat(HleArgs *args) { return TEX(args)->format & ~1u; }
 
 #define TEXW(args) ((HleTexture *)(uintptr_t)(args)->r0)
 

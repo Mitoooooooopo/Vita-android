@@ -144,6 +144,8 @@ NidBase niddata[] = {
     {0xE6D9C4CE, "sceGxmProgramParameterGetSemantic", sceGxmProgramParameterGetSemantic},
     {0x126CDAA3, "sceGxmTextureSetVAddrMode", sceGxmTextureSetVAddrMode},
     {0x4281763E, "sceGxmTextureSetUAddrMode", sceGxmTextureSetUAddrMode},
+    {0xD572D547, "sceGxmTextureInitSwizzled", sceGxmTextureInitSwizzled},
+    
     //sceCtrl
     {0xA497B150, "sceCtrlSetSamplingMode", hle_unimplemented},
     {0xA9C3CED6, "sceCtrlPeekBufferPositive", sceCtrlPeekBufferPositive},
@@ -204,7 +206,7 @@ NidBase niddata[] = {
     //flags
     {0x8516D040, "sceKernelCreateEventFlag", sceKernelCreateEventFlag},
     {0xEC94DFF7, "sceKernelSetEventFlag", sceKernelSetEventFlag},
-    {0xD018793F, "sceKernelClearEventFlag", sceKernelClearEventFlag},
+    {0x4CB87CA7, "sceKernelClearEventFlag", sceKernelClearEventFlag},
     {0x83C0E2AF, "sceKernelWaitEventFlag", sceKernelWaitEventFlag},
     //{ 0x11FE9B8B, "sceKernelDeleteEventFlag", sceKernelDeleteEventFlag },
     //{ 0x9C0B8285, "sceKernelCloseEventFlag", sceKernelCloseEventFlag },
