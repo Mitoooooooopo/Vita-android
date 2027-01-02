@@ -220,7 +220,7 @@ NidBase niddata[] = {
     //fios
     {0x61C4AAC4, "sceFiosOverlayResolveWithRangeSync02", sceFiosOverlayResolveWithRangeSync02},
     {0x6C4BE9CD, "sceFiosOverlayAddForProcess02", sceFiosOverlayAddForProcess02},
-    {0x1DD808D1, "sceFiosOverlayGetList02", hle_unimplemented},    
+    {0x1DD808D1, "sceFiosOverlayGetList02", sceFiosOverlayGetList02},    
     {0x70321220, "sceFiosOverlayThreadSetDisabled02", sceFiosOverlayThreadSetDisabled02},
     {0xF5C1F928, "sceFiosOverlayGetRecommendedScheduler02", hle_unimplemented},
     //audio

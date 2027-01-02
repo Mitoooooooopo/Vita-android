@@ -8,7 +8,9 @@
 //static uint8_t tls_buffer[TLS_BUFFER_SIZE];
 #include <pthread.h>
 #include <time.h>
-#include <sys/time.h>
+#include <sys/time.h> 
+
+extern int g_smb_workaround;
 
 uint32_t sceRtcGetTime_t(HleArgs *args) {
     VitaDateTime *date = (VitaDateTime *)(uintptr_t)args->r0;
@@ -222,13 +224,13 @@ uint32_t sceFiosOverlayResolveWithRangeSync02(HleArgs *args) {
     apply_overlays(path, sizeof path, args->sp1, args->sp2);
 
     // temporary: remove once this line stops appearing
-    if (!strncmp(path, "app0:/pc/", 9)) {
+    if (g_smb_workaround && !strncmp(path, "app0:/pc/", 9)) {
         char tmp[1024];
         snprintf(tmp, sizeof tmp, "app0:/gamedata_files/%s", path + 6);
         snprintf(path, sizeof path, "%s", tmp);
         TRACE("[FIOS] HACK used for '%s'\n", in);
     }
-
+    
     TRACE("[FIOS] resolve '%s' -> '%s' order=%u..%u\n",
           in, path, args->sp1, args->sp2);
     if (strlen(path) >= max)
@@ -259,11 +261,9 @@ uint32_t sceFiosOverlayAddForProcess02(HleArgs *args) {
 
 uint32_t sceFiosOverlayGetList02(HleArgs *args) {
     uint8_t min = args->r1, max = args->r2;
-    int32_t *ids = (void *)(uintptr_t)args->r3;
+    int32_t *ids = (int32_t *)(uintptr_t)args->r3;
     uint32_t cap = args->sp0;
-    uint32_t *actual = (void *)(uintptr_t)args->sp1;
-    TRACE("[FIOS] list min=%u max=%u ids=%p cap=%u actual=%p\n",
-          min, max, (void *)ids, cap, (void *)actual);
+    uint32_t *actual = (uint32_t *)(uintptr_t)args->sp1;
 
     uint32_t n = 0;
     pthread_mutex_lock(&ov_lock);
@@ -274,10 +274,8 @@ uint32_t sceFiosOverlayGetList02(HleArgs *args) {
     }
     pthread_mutex_unlock(&ov_lock);
 
-    if (actual) {
-        TRACE("[FIOS] count before=%08x new=%u\n", *actual, n);
-        *actual = n;
-    }
+    if (actual) *actual = (g_smb_workaround && n == 0) ? 1 : n;
+    TRACE("[FIOS] GetList02 count=%u\n", n);
     return 0;
 }
 

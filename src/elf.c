@@ -10,8 +10,9 @@
 #include "global.h"
 #include "io/io.h"
 #include "display/display.h"
-#include "vpk/resolve_input.h"   // new include, add near your other includes
+#include "vpk/resolve_input.h"   
 
+int g_smb_workaround = 0;
 #define GUEST_STACK_SIZE (1 * 1024 * 1024)
 
 ResolvedStub *g_resolved = NULL;
@@ -713,6 +714,10 @@ int main(int argv, const char *filename[])
        fclose(elf);
        return 1;
    }
+   if (sceinfo.module_nid == 0xDEE3DC20) {
+           g_smb_workaround = 1;
+           printf("[WORKAROUND] Super Meat Boy enabled\n");
+       }
     //lets print SceModuleInfo
     
    //char buffer[92];
