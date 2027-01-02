@@ -89,7 +89,10 @@ uint32_t sceIoOpen(HleArgs *args) {
     const char *path = (const char *)(uintptr_t)args->r0;
 
     int vita_flags = (int)args->r1;
-    uint32_t vita_mode = args->r2;
+    uint32_t vita_mode = args->r2; 
+
+    TRACE("[DBG] ovcount=%d path=%s\n",
+               *(volatile int *)(uintptr_t)0x820321E4, path);
 
     if (strcmp(path, "tty0:") == 0) {
         TRACE("[HLE] sceIoOpen: redirecting tty0: to host stdout\n");
