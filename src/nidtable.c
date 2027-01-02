@@ -142,7 +142,8 @@ NidBase niddata[] = {
     {0xBD2998D1, "sceGxmProgramParameterGetComponentCount", sceGxmProgramParameterGetComponentCount},
     {0xDBA8D061, "sceGxmProgramParameterGetArraySize", sceGxmProgramParameterGetArraySize},
     {0xE6D9C4CE, "sceGxmProgramParameterGetSemantic", sceGxmProgramParameterGetSemantic},
-    
+    {0x126CDAA3, "sceGxmTextureSetVAddrMode", sceGxmTextureSetVAddrMode},
+    {0x4281763E, "sceGxmTextureSetUAddrMode", sceGxmTextureSetUAddrMode},
     //sceCtrl
     {0xA497B150, "sceCtrlSetSamplingMode", hle_unimplemented},
     {0xA9C3CED6, "sceCtrlPeekBufferPositive", sceCtrlPeekBufferPositive},

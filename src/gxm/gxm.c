@@ -6,6 +6,7 @@
 
 struct SceGxmRenderTarget { uint16_t width, height; };
 struct SceGxmSyncObject { int dummy; };
+extern uint32_t frame_id;
 
 static int g_gxm_inited = 0;
 
@@ -126,7 +127,7 @@ uint32_t sceGxmEndScene(HleArgs *args) {
 
 uint32_t sceGxmDisplayQueueAddEntry(HleArgs *args) {
     // r0 = oldBuffer sync obj, r1 = newBuffer sync obj, r2 = callbackData 
-           
+    frame_id++;      
     void *callback_data = (void *)(uintptr_t)args->r2;
 
     uint8_t *raw = (uint8_t *)callback_data;

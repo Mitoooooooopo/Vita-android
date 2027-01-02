@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 #include <GLES3/gl3.h>
-
+uint32_t frame_id = 1;
 
 typedef struct {
     uint32_t gxm;
@@ -34,10 +34,15 @@ static const TexFormat *find_format(uint32_t gxm) {
     return NULL;
 }
 
+static uint32_t wrap_bits(uint32_t m) { return m == 0 ? 1 : m == 1 ? 2 : 0; }
+static const GLint wraps[] = { GL_CLAMP_TO_EDGE, GL_REPEAT,
+                               GL_MIRRORED_REPEAT, GL_CLAMP_TO_EDGE };
+
 #define TEX_CACHE_SIZE 256
 typedef struct {
     uint32_t data, format, hash;
     uint16_t width, height;
+    uint32_t frame;
     GLuint id;
 } TexEntry;
 static TexEntry cache[TEX_CACHE_SIZE];
@@ -59,14 +64,11 @@ static uint32_t hash_pixels(const uint8_t *p, uint32_t w, uint32_t h,
 void bind_texture_cached(const HleTexture *t) {
     const TexFormat *f = find_format(t->format);
     if(!t->data || f == NULL) {
-        TRACE("[HLE] unhandled texture format 0x%08X\n", t->format);
+        printf("[HLE] unhandled texture format 0x%08X\n", t->format);
         return;
     }
     
     uint32_t pitch = (t->width + 7) & ~7;
-    uint32_t hash = hash_pixels((const uint8_t *)(uintptr_t)t->data,
-                                t->width, t->height, pitch, f->bpp);
-
     static uint32_t next;
     TexEntry *e = NULL;
     for (int i = 0; i < TEX_CACHE_SIZE; i++)
@@ -76,14 +78,20 @@ void bind_texture_cached(const HleTexture *t) {
             e = &cache[i];
             break;
         }
-
+    
+    uint32_t hash = e ? e->hash : 0;
+    if (!e || e->frame != frame_id)
+        hash = hash_pixels((const uint8_t *)(uintptr_t)t->data,
+                           t->width, t->height, pitch, f->bpp);
     int upload = !e || e->hash != hash;
+    
     if (!e) {
         e = &cache[next++ % TEX_CACHE_SIZE];
         if (!e->id) glGenTextures(1, &e->id);
         e->data = t->data;   e->format = t->format;
         e->width = t->width; e->height = t->height;
     }
+    e->frame = frame_id;
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, e->id);
@@ -99,6 +107,9 @@ void bind_texture_cached(const HleTexture *t) {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_B, f->swizzle[2]);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_A, f->swizzle[3]);
     }
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wraps[(t->flags >> 2) & 3]);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wraps[(t->flags >> 4) & 3]);
+    
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
                     (t->flags & 1) ? GL_LINEAR : GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER,
@@ -169,4 +180,14 @@ uint32_t sceGxmTextureSetPalette(HleArgs *args) {
 }
 uint32_t sceGxmTextureGetPalette(HleArgs *args) {
     return TEX(args)->flags & ~63u;
+}
+
+
+uint32_t sceGxmTextureSetUAddrMode(HleArgs *args) {
+    TEXW(args)->flags = (TEXW(args)->flags & ~0x0Cu) | (wrap_bits(args->r1) << 2);
+    return 0;
+}
+uint32_t sceGxmTextureSetVAddrMode(HleArgs *args) {
+    TEXW(args)->flags = (TEXW(args)->flags & ~0x30u) | (wrap_bits(args->r1) << 4);
+    return 0;
 }
