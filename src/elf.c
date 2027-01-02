@@ -9,14 +9,29 @@
 #include "func_resolver.h"
 #include "global.h"
 #include "io/io.h"
+#include "gxm/gxm.h"
 #include "display/display.h"
 #include "vpk/resolve_input.h"   
 
-int g_smb_workaround = 0;
+int g_smb_workaround = 0;                              
 #define GUEST_STACK_SIZE (1 * 1024 * 1024)
 
 ResolvedStub *g_resolved = NULL;
 int g_resolved_count = 0;
+
+__attribute__((pcs("aapcs-vfp")))
+int direct_SetViewport(SceGxmContext *ctx, float xo, float xs,
+                       float yo, float ys, float zo, float zs) {
+    if (!ctx) return 0;
+    float w = 2 * (xs < 0 ? -xs : xs), h = 2 * (ys < 0 ? -ys : ys);
+    ctx->vp_x = xo - w / 2;
+    ctx->vp_y = yo - h / 2;
+    ctx->vp_w = w;
+    ctx->vp_h = h;
+    printf("[VIEWPORT] x=%.0f y=%.0f w=%.0f h=%.0f\n",
+           ctx->vp_x, ctx->vp_y, w, h);
+    return 0;
+}
 
 static void patch(uint32_t code, uint32_t p, uint32_t val) {
     uint32_t *w = (uint32_t *)(uintptr_t)p;
@@ -307,6 +322,11 @@ int fresolver(SceModuleInfo *sceinfo, LoadedImage *img, ResolvedStub *out, int m
                 if (nid == 0x8CBA03D5) {   // sceClibSnprintf , a special case 
                     write_stub((uint32_t *)(uintptr_t)stub_vaddr,
                                (uint32_t)(uintptr_t)snprintf);
+                    continue;
+                }
+                if (nid == 0x3EB3380B) {
+                    write_stub((uint32_t *)(uintptr_t)stub_vaddr,
+                               (uint32_t)(uintptr_t)direct_SetViewport);
                     continue;
                 }
                 write_trap((uint32_t *)(uintptr_t)stub_vaddr, nid);

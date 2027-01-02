@@ -62,6 +62,10 @@ NidBase niddata[] = {
     {0x23F79274, "sceRtcGetCurrentTick", sceRtcGetCurrentTick},
     {0x811313B3, "sceRtcGetTickResolution", sceRtcGetTickResolution},
     {0xC995DE02, "sceRtcGetTime64_t", sceRtcGetTime64_t},
+    {0x2255B2A5, "sceKernelCreateTimer", sceKernelCreateTimer},
+    {0x48091E0C, "sceKernelStartTimer", sceKernelStartTimer},
+    {0x3EFD3165, "sceKernelGetTimerTimeWide", sceKernelGetTimerTimeWide},
+    
     {0xE9F973B1, "sceKernelGetProcessTimeLow", sceKernelGetProcessTimeLow},
 
     {0x0C8A38E1, "sceKernelExitThread", hle_unimplemented}, 
@@ -168,7 +172,7 @@ NidBase niddata[] = {
     { 0x2EB3D046, "sceImeDialogGetResult", hle_unimplemented },
     { 0x324F1B66, "sceCtrlGetControllerPortInfo", hle_unimplemented },
     { 0x34BDFACE, "sceHidKeyboardEnumerate", hle_unimplemented },
-    { 0x3EB3380B, "sceGxmSetViewport", hle_unimplemented },
+  //  { 0x3EB3380B, "sceGxmSetViewport", hle_unimplemented },
     { 0x41194411, "sceTouchDisableTouchForce", hle_unimplemented },
     {0x416764E3, "sceGxmTextureSetMinFilter", sceGxmTextureSetMinFilter},
     { 0x42AE6BBC, "sceDisplayGetFrameBuf", hle_unimplemented },

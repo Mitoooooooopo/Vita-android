@@ -49,6 +49,9 @@ uint32_t sceKernelLibcGettimeofday(HleArgs *args);
 uint32_t sceKernelGetProcessTimeWide(HleArgs *args);
 uint32_t sceRtcGetTime64_t(HleArgs *args);
 uint32_t sceKernelGetProcessTimeLow(HleArgs *args);
+uint32_t sceKernelGetTimerTimeWide(HleArgs *args);
+uint32_t sceKernelStartTimer(HleArgs *args);
+uint32_t sceKernelCreateTimer(HleArgs *args);
 
 uint32_t sceClibMemset(HleArgs *args);
 uint32_t sceClibMemmove(HleArgs *args);

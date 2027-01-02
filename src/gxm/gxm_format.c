@@ -453,3 +453,5 @@ uint32_t sceGxmReserveVertexDefaultUniformBuffer(HleArgs *args) {
     *out = ctx->vertex_uniform_buffer;
     return 0;
 }
+
+

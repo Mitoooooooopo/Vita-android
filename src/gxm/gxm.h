@@ -63,6 +63,7 @@ typedef struct SceGxmContext {
     uint32_t front_depth_func;
     uint32_t fragment_textures[16];
     uint32_t depth_write, st_ref, st_func, st_fail, st_zfail, st_pass, st_cmask, st_wmask;
+    float vp_x, vp_y, vp_w, vp_h;
 } SceGxmContext;
 
 #define MAX_VERTEX_ATTRIBUTES 16

@@ -299,3 +299,30 @@ uint32_t sceRtcGetTime64_t(HleArgs *args) {
     *out = (uint64_t)timegm(&t);
     return 0;
 }
+
+static uint64_t timer_start[32];
+static uint32_t timer_count;
+
+static uint64_t mono_us(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return t.tv_sec * 1000000ull + t.tv_nsec / 1000;
+}
+
+uint32_t sceKernelCreateTimer(HleArgs *args) {
+    uint32_t i = __atomic_fetch_add(&timer_count, 1, __ATOMIC_RELAXED);
+    return i < 32 ? 0x40010000u + i : 0xFFFFFFFF;
+}
+
+uint32_t sceKernelStartTimer(HleArgs *args) {
+    uint32_t i = args->r0 - 0x40010000u;
+    if (i >= 32) return 0xFFFFFFFF;
+    timer_start[i] = mono_us();
+    return 0;
+}
+
+uint32_t sceKernelGetTimerTimeWide(HleArgs *args) {
+    uint32_t i = args->r0 - 0x40010000u;
+    uint64_t t = (i < 32 && timer_start[i]) ? mono_us() - timer_start[i] : 0;
+    return hle_ret64(t);
+}

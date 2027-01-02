@@ -187,13 +187,20 @@ static void do_draw(void *p) {
     uint8_t m = fp->blend_info.colorMask; // A=1, R=2, G=4, B=8
     glColorMask(!!(m & 2), !!(m & 4), !!(m & 8), !!(m & 1));
     
-    //glDisable(GL_STENCIL_TEST);   // temporary
-    //glDisable(GL_DEPTH_TEST);     // temporary
+    glDisable(GL_STENCIL_TEST);   // temporary
+    glDisable(GL_DEPTH_TEST);     // temporary
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     const int target_h = 544;   
     apply_region_clip(target_h);
+
+    if (c->vp_w > 0 && c->vp_h > 0)
+        glViewport((int)c->vp_x, (int)(544 - c->vp_y - c->vp_h),
+                   (int)c->vp_w, (int)c->vp_h);
+    else
+        glViewport(0, 0, 960, 544);
+        
     glDrawElements(mode, d->count,
                    d->index_type == 0 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_INT,
                    d->indices);
